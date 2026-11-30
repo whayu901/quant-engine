@@ -9,7 +9,7 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Chip, TableSortLabel,
 } from '@mui/material';
-import { qcStatusColor } from '@/components/fieldwork/qcStatus';
+import { qcStatusColor } from '@/helpers/fieldwork/qcStatus';
 import type { Interview } from '@/types/fieldwork';
 
 const ch = createColumnHelper<Interview>();

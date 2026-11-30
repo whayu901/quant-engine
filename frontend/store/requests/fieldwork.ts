@@ -1,6 +1,6 @@
-// Fieldwork QC API service — thin wrapper over apiClient, mirroring the
-// class+singleton style of auth-service.ts. All paths are under the backend
-// router prefix /api/v1/fieldwork-qc.
+// Fieldwork QC requests — one file per domain (web-ecommerce `store/requests`).
+// Plain HTTP calls only; caching lives in store/queries/fieldwork.ts.
+// All paths are under the backend router prefix /api/v1/fieldwork-qc.
 
 import { apiClient } from '@/lib/api-client';
 import type {

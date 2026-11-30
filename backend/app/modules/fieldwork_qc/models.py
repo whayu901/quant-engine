@@ -19,8 +19,8 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import relationship
-from .database import Base
-from .models import _uid
+from ...database import Base
+from ...models import _uid
 
 
 class FieldworkBatch(Base):

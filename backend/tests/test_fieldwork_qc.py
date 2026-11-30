@@ -26,7 +26,7 @@ def _load_expected() -> dict:
 
 
 def _make_batch(db, project, **kwargs):
-    from app.models_fieldwork import FieldworkBatch
+    from app.modules.fieldwork_qc.models import FieldworkBatch
     batch = FieldworkBatch(org_id=project.org_id, project_id=project.id,
                            name="QC Batch", source="excel", **kwargs)
     db.add(batch); db.commit(); db.refresh(batch)
@@ -34,7 +34,7 @@ def _make_batch(db, project, **kwargs):
 
 
 def _make_interview(db, batch, **kwargs):
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.models import Interview
     iv = Interview(org_id=batch.org_id, project_id=batch.project_id, batch_id=batch.id,
                    external_id="X1", interviewer_id="INT-X", qc_status="flag", **kwargs)
     db.add(iv); db.commit(); db.refresh(iv)
@@ -125,7 +125,7 @@ def test_create_batch_rejects_foreign_project(client, researcher_headers, db, or
 
 
 def test_get_batch_tenant_scoped(client, researcher_headers, db, org_factory, project_factory):
-    from app.models_fieldwork import FieldworkBatch
+    from app.modules.fieldwork_qc.models import FieldworkBatch
     # A batch in another org should be invisible (404).
     other_org = org_factory.create(db, name="Other Org 2")
     other_project = project_factory.create(db, org=other_org)
@@ -151,8 +151,8 @@ def test_create_batch_requires_role(client, viewer_headers, test_project):
 
 def test_import_into_batch_core(db, test_project):
     """The pure import path: sample.csv → 52 Interview rows, mapped correctly."""
-    from app.models_fieldwork import Interview
-    from app.fieldwork_import import import_into_batch
+    from app.modules.fieldwork_qc.models import Interview
+    from app.modules.fieldwork_qc.importer import import_into_batch
 
     batch = _make_batch(db, test_project)
     content = SAMPLE_CSV.read_bytes()
@@ -204,8 +204,8 @@ def test_import_into_batch_core(db, test_project):
 
 
 def test_import_skips_rows_without_external_id(db, test_project):
-    from app.fieldwork_import import import_into_batch
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.importer import import_into_batch
+    from app.modules.fieldwork_qc.models import Interview
 
     batch = _make_batch(db, test_project)
     content = (
@@ -225,8 +225,8 @@ def test_import_xlsx(db, test_project):
     """XLSX path parses through openpyxl with the same mapping as CSV."""
     import io
     import openpyxl
-    from app.fieldwork_import import import_into_batch
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.importer import import_into_batch
+    from app.modules.fieldwork_qc.models import Interview
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -287,8 +287,8 @@ def test_import_endpoint_e2e(client, researcher_headers, test_project, eager_imp
 
 def test_import_is_idempotent(db, test_project):
     """Re-importing the same file does not duplicate rows; dups are skipped."""
-    from app.models_fieldwork import Interview
-    from app.fieldwork_import import import_into_batch
+    from app.modules.fieldwork_qc.models import Interview
+    from app.modules.fieldwork_qc.importer import import_into_batch
 
     batch = _make_batch(db, test_project)
     content = SAMPLE_CSV.read_bytes()
@@ -379,8 +379,8 @@ EXPECTED_TOTALS = {
 
 
 def _import_sample(db, project, **batch_kwargs):
-    from app.fieldwork_import import import_into_batch
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.importer import import_into_batch
+    from app.modules.fieldwork_qc.models import Interview
     batch = _make_batch(db, project, **batch_kwargs)
     import_into_batch(db, batch, SAMPLE_CSV.read_bytes(), "fieldwork_qc_sample.csv")
     interviews = db.query(Interview).filter(Interview.batch_id == batch.id).all()
@@ -389,7 +389,7 @@ def _import_sample(db, project, **batch_kwargs):
 
 def test_detectors_match_expected_per_row(db, test_project):
     """THE measurement: per external_id, detected check-set == expected fixture."""
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     batch, interviews = _import_sample(db, test_project)
     rules = fieldwork_qc.resolve_rules(batch.rules)
@@ -402,7 +402,7 @@ def test_detectors_match_expected_per_row(db, test_project):
 
 
 def test_detector_totals_per_check(db, test_project):
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     batch, interviews = _import_sample(db, test_project)
     rules = fieldwork_qc.resolve_rules(batch.rules)
@@ -411,7 +411,7 @@ def test_detector_totals_per_check(db, test_project):
 
 
 def test_clean_rows_have_no_flags_and_pass(db, test_project):
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     batch, interviews = _import_sample(db, test_project)
     rules = fieldwork_qc.resolve_rules(batch.rules)
@@ -432,7 +432,7 @@ def test_clean_rows_have_no_flags_and_pass(db, test_project):
 
 
 def test_int007_scores_reject(db, test_project):
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     batch, interviews = _import_sample(db, test_project)
     rules = fieldwork_qc.resolve_rules(batch.rules)
@@ -448,7 +448,7 @@ def test_int007_scores_reject(db, test_project):
 
 def test_run_task_writes_flags_and_status(client, researcher_headers, test_project, eager_import, db):
     """Full run via the task: QCFlags persisted, statuses set, summary rolled up."""
-    from app.models_fieldwork import QCFlag, Interview
+    from app.modules.fieldwork_qc.models import QCFlag, Interview
 
     batch, _ = _import_sample(db, test_project)
 
@@ -478,7 +478,7 @@ def test_run_task_writes_flags_and_status(client, researcher_headers, test_proje
 
 
 def test_run_is_idempotent(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
 
     batch, _ = _import_sample(db, test_project)
 
@@ -492,7 +492,7 @@ def test_run_is_idempotent(client, researcher_headers, test_project, eager_impor
 
 
 def test_get_interview_detail_includes_flags(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.models import Interview
 
     batch, _ = _import_sample(db, test_project)
     client.post(f"/api/v1/fieldwork-qc/batches/{batch.id}/run", headers=researcher_headers)
@@ -527,7 +527,7 @@ def _run_batch(client, headers, db, project):
 
 
 def test_interviewer_scores(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import InterviewerScore
+    from app.modules.fieldwork_qc.models import InterviewerScore
     batch = _run_batch(client, researcher_headers, db, test_project)
 
     scores = db.query(InterviewerScore).filter(InterviewerScore.batch_id == batch.id).all()
@@ -568,7 +568,7 @@ def test_report_axes(client, researcher_headers, test_project, eager_import, db)
 
 
 def test_resolve_flag_dismiss_all_makes_pass(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import Interview, QCFlag
+    from app.modules.fieldwork_qc.models import Interview, QCFlag
     batch = _run_batch(client, researcher_headers, db, test_project)
 
     # R1025 has exactly one flag (audio_presence) -> qc_status flag.
@@ -591,7 +591,7 @@ def test_resolve_flag_dismiss_all_makes_pass(client, researcher_headers, test_pr
 
 
 def test_resolve_flag_partial_keeps_reject(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import Interview, QCFlag
+    from app.modules.fieldwork_qc.models import Interview, QCFlag
     batch = _run_batch(client, researcher_headers, db, test_project)
 
     iv = (db.query(Interview)
@@ -609,7 +609,7 @@ def test_resolve_flag_partial_keeps_reject(client, researcher_headers, test_proj
 
 
 def test_rerun_idempotent_interviewer_scores(client, researcher_headers, test_project, eager_import, db):
-    from app.models_fieldwork import InterviewerScore
+    from app.modules.fieldwork_qc.models import InterviewerScore
     batch = _run_batch(client, researcher_headers, db, test_project)
     client.post(f"/api/v1/fieldwork-qc/batches/{batch.id}/run", headers=researcher_headers)
     n = db.query(InterviewerScore).filter(InterviewerScore.batch_id == batch.id).count()
@@ -617,7 +617,7 @@ def test_rerun_idempotent_interviewer_scores(client, researcher_headers, test_pr
 
 
 def test_resolve_flag_tenant_scoped(client, researcher_headers, db, org_factory, project_factory):
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
     other_org = org_factory.create(db, name="Other Org R")
     other_project = project_factory.create(db, org=other_org)
     batch = _make_batch(db, other_project)
@@ -632,7 +632,7 @@ def test_resolve_flag_tenant_scoped(client, researcher_headers, db, org_factory,
 
 
 def test_resolve_flag_requires_role(client, viewer_headers, test_project, db):
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
     batch = _make_batch(db, test_project)
     iv = _make_interview(db, batch)
     flag = QCFlag(org_id=test_project.org_id, interview_id=iv.id, batch_id=batch.id,
@@ -700,7 +700,7 @@ def _make_integration(db, org_id, kind="mock", name="Test Integration", config=N
 
 def test_import_from_integration_mock(client, researcher_headers, test_project, eager_import, db):
     """Mock provider pulls the 52-row fixture: completed, 52 imported, 52 Interview rows."""
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.models import Interview
 
     batch = _make_batch(db, test_project)
     integ = _make_integration(db, test_project.org_id, kind="mock")
@@ -722,7 +722,7 @@ def test_import_from_integration_mock(client, researcher_headers, test_project, 
 
 def test_import_from_integration_idempotent(client, researcher_headers, test_project, eager_import, db):
     """Repeating the same integration import skips all 52 rows; total stays 52."""
-    from app.models_fieldwork import Interview
+    from app.modules.fieldwork_qc.models import Interview
 
     batch = _make_batch(db, test_project)
     integ = _make_integration(db, test_project.org_id, kind="mock")
@@ -822,7 +822,7 @@ def _make_audio_fixtures(db, project, answers, seg_specs, media_duration=600):
     Returns (batch, interview, transcript).
     """
     from app.models import MediaAsset, Transcript, TranscriptSegment
-    from app.models_fieldwork import FieldworkBatch, Interview
+    from app.modules.fieldwork_qc.models import FieldworkBatch, Interview
 
     media = MediaAsset(
         org_id=project.org_id,
@@ -890,7 +890,7 @@ def _make_audio_fixtures(db, project, answers, seg_specs, media_duration=600):
 
 def test_audio_match_check_supportive_no_flag(client, researcher_headers, test_project, eager_import, db):
     """Good audio: 2 speakers, adequate span, q9 word present → no audio_mismatch."""
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
 
     seg_specs = [
         {"speaker": "Moderator",   "start_sec": 0.0,   "end_sec": 300.0,
@@ -918,7 +918,7 @@ def test_audio_match_check_supportive_no_flag(client, researcher_headers, test_p
 
 def test_audio_match_check_openend_not_heard(client, researcher_headers, test_project, eager_import, db):
     """q9 brand word absent from transcript → audio_mismatch critical, reject."""
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
 
     seg_specs = [
         {"speaker": "Moderator",   "start_sec": 0.0,   "end_sec": 300.0,
@@ -1007,7 +1007,7 @@ def test_audio_match_check_speech_too_short(client, researcher_headers, test_pro
 
 def test_verify_audio_idempotent(client, researcher_headers, test_project, eager_import, db):
     """Calling verify-audio twice on the same interview leaves exactly one flag."""
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
 
     seg_specs = [
         {"speaker": "Moderator",   "start_sec": 0.0, "end_sec": 5.0,
@@ -1035,7 +1035,7 @@ def test_verify_audio_idempotent(client, researcher_headers, test_project, eager
 
 def test_verify_audio_degrade_no_media(client, researcher_headers, test_project, eager_import, db):
     """Interview without a linked media asset: endpoint returns 200 with no audio flag."""
-    from app.models_fieldwork import QCFlag
+    from app.modules.fieldwork_qc.models import QCFlag
 
     batch = _make_batch(db, test_project)
     iv = _make_interview(db, batch, media_id=None, answers={"q9_brand_word": "terjangkau"})
@@ -1084,7 +1084,7 @@ def test_verify_audio_requires_role(client, viewer_headers, test_project, db):
 
 def test_audio_match_check_empty_segments_no_flag():
     """Empty segments list → [] (degrade gracefully; audio_presence owns this case)."""
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     class _IV:
         duration_sec = 600
@@ -1096,7 +1096,7 @@ def test_audio_match_check_empty_segments_no_flag():
 
 def test_audio_match_check_constants():
     """AUDIO_MISMATCH is in FABRICATION_CHECKS and SEVERITY maps it as critical."""
-    from app import fieldwork_qc
+    from app.modules.fieldwork_qc import engine as fieldwork_qc
 
     assert fieldwork_qc.AUDIO_MISMATCH in fieldwork_qc.FABRICATION_CHECKS
     assert fieldwork_qc.SEVERITY[fieldwork_qc.AUDIO_MISMATCH] == fieldwork_qc.CRITICAL

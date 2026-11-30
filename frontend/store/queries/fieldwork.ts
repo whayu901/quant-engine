@@ -1,8 +1,9 @@
-// React Query hooks for the Fieldwork QC module. Query-key convention follows
-// the app's array-literal style (e.g. ['fieldwork', 'batches']).
+// Server-state for the Fieldwork QC domain (React Query plays the role of the
+// Redux slices in web-ecommerce). Views never call these directly — their
+// logic hook (views/fieldwork-qc/logic/use*.ts) does.
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fieldworkService } from '@/lib/services/fieldwork.service';
+import { fieldworkService } from '@/store/requests/fieldwork';
 import type { FlagResolvePayload, QcStatus } from '@/types/fieldwork';
 
 export const fieldworkKeys = {

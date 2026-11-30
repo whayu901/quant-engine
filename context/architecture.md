@@ -7,22 +7,71 @@ tags: [reference, architecture]
 
 ## Stack
 - **Backend:** FastAPI (Python) — chosen over Node because the roadmap grows into quant/stats/ML.
-- **Async:** Celery + Redis (transcription, analysis as tasks).
-- **DB:** Postgres (prod) / SQLite (dev). Models scoped by `org_id` for multi-tenancy.
+- **Async:** Celery + Redis (transcription, analysis, QC runs as tasks).
+- **DB:** Postgres (Docker, host port 5433) / SQLite (tests). Every row scoped by `org_id`.
 - **Storage:** pluggable local / S3 / MinIO.
-- **ASR:** pluggable provider interface (mock / Deepgram / AssemblyAI / Whisper).
-- **Frontend:** React + Vite, brand tokens (IBM Plex + Newsreader, petrol/amber).
-- **Auth:** JWT, roles (admin / researcher / viewer).
+- **ASR:** pluggable provider (mock / Deepgram / AssemblyAI / Whisper). Indonesia default: Deepgram.
+- **LLM:** Anthropic (Claude); `llm_mock.py` only when no key is set.
+- **Frontend:** Next.js (App Router) + MUI + React Query (server state) + Redux (auth only).
+- **Auth:** JWT, roles (admin / researcher / viewer). Token in localStorage **and** `qe_token`
+  cookie (the Next.js middleware gates routes on the cookie).
 
-## Core entities
-Org · User · Project · MediaAsset · Transcript · TranscriptSegment · Analysis · Theme · Verbatim ·
-Implication · UsageRecord. (Roadmap adds RecordingSession, Integration, Grid, KBChunk, CreditLedger...)
+## Backend conventions — MVVM for an API (Direction B, 2026-11-30)
+
+MVVM is a UI pattern; on the API it maps to three layers per **domain module**:
+
+| MVVM | File | May | Must not |
+|---|---|---|---|
+| **View** | `router.py` | parse request, pick the service via `Depends`, return its DTO | query the DB, contain rules, raise `HTTPException` for business errors |
+| **ViewModel** | `service.py` + `schemas.py` | business rules, tenant checks, state changes, dispatch Celery tasks; return Pydantic DTOs | import FastAPI, return ORM objects |
+| **Model** | `models.py` + `repository.py` (+ pure logic e.g. `engine.py`) | SQLAlchemy entities, tenant-scoped queries | make business decisions |
+
+```
+backend/app/
+  core/           exceptions.py (domain errors), http_errors.py (domain error -> HTTP status)
+  modules/
+    auth/         router · service · repository           (User/Org entities stay in app/models.py)
+    projects/     router · service · repository           (Project entity stays in app/models.py)
+    fieldwork_qc/ router · service · repository · models · schemas · engine · importer · sources
+  main.py         mounts module routers + registers the domain-error handler
+```
+
+Errors: services raise `app.core.exceptions.*` (`ResourceNotFoundException` → 404,
+`ValidationException` → 422, `BusinessRuleViolationException` → 400, `ConflictException` → 409,
+`AuthenticationException` → 401, `AuthorizationException` → 403). Pass `details={"field": ...}`
+for form errors; the response keeps the `{"detail": {"message", "field"}}` shape.
+
+**Migrated so far:** auth, projects, fieldwork_qc. **Still legacy** (`app/routers/*`,
+`models_phaseN.py`, `schemas_phaseN.py`): transcripts, analysis, chat, clips, quantitative,
+collaboration, admin, usage, websocket, multimodal. Migrate one module per change, API paths
+unchanged, test failure list unchanged or shorter.
+
+**Dead code to delete later** (only referenced by unit tests): `app/core/{database,security,cache}.py`,
+`app/core/domain`, `app/core/interfaces`, `app/controllers/`, `app/repositories/`,
+`app/services/auth_service.py`.
+
+## Frontend conventions — follow `elangsung/web-ecommerce` (structure, not stack)
+
+```
+app/<route>/page.tsx                  routing only, ≤15 lines, NO hooks
+views/<domain>/<X>View.tsx            presentational ('use client'), reads one logic hook
+views/<domain>/logic/use<X>.ts        ALL state, effects, handlers, derived data
+components/atoms/                     primitives, no domain knowledge
+components/moleculs/                  domain-aware pieces (StatCard, fieldwork/FlagCard, InterviewTable…)
+components/layouts/                   AppShell (auth guard + sidebar), PageLoader
+store/requests/<domain>.ts            plain HTTP calls, one file per domain
+store/queries/<domain>.ts             React Query hooks + keys (our equivalent of web-ecommerce slices)
+helpers/<domain>/                     pure helpers (labels, colours, formatters)
+```
+
+Differences from web-ecommerce, on purpose: MUI instead of Tailwind; React Query instead of Redux
+for server state (Redux stays for auth only). **Migrated:** login, Fieldwork QC (list, dashboard,
+interview). **Still legacy:** dashboard, projects, analysis, settings, admin, register.
 
 ## Boundaries
 - **FastAPI owns the product hot path** (auth, tenant, usage, NDA client data stays in-infra).
 - **n8n** = ecosystem conductor + visible-demo pipeline only; never in the NDA hot path.
-  ("FastAPI = instrument, n8n = conductor.")
 
-## SEA-first requirements (see [[strategy-vs-coloop]])
-In-region hosting (ap-southeast) + UU PDP/PDPA · code-mix ASR routing · local integrations
-(SurveyToGo/Dooblo, tSurvey, KOINS, WhatsApp) · local currency/pricing · EN + Bahasa UI.
+## Indonesia-first requirements (see [[roadmap-indonesia]])
+Bahasa Indonesia + Indo-English code-mix ASR · hosting in a Jakarta region + UU PDP ·
+Google Meet / Zoom / Teams recording import · Google Drive · WhatsApp later.

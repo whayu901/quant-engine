@@ -47,3 +47,8 @@ export function batchStatusColor(status: string): MuiColor {
       return 'default';
   }
 }
+
+// QC status -> hex, for non-MUI surfaces (map pins, charts).
+export const STATUS_HEX: Record<string, string> = {
+  pass: '#10B981', flag: '#F59E0B', review: '#F59E0B', reject: '#EF4444', pending: '#6B7280',
+};

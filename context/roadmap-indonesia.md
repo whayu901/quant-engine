@@ -108,6 +108,23 @@ each move. No big-bang rewrite.
   We adopt the *structure* (page/view/logic, atoms/moleculs, per-domain requests) without a UI-library
   rewrite unless decided otherwise.
 
+## Decisions confirmed by Wahyu (2026-11-30)
+- Demo on 2026-12-07 still happens on **`main` (frozen)**; all Direction B work on branch
+  `feat/direction-b-foundation`, merged after the demo.
+- Recording: **official APIs first** (Google Meet/Drive + Zoom Cloud Recording); Recall.ai bot later.
+- Frontend: adopt web-ecommerce **structure only**, keep MUI + React Query.
+- Providers: **Anthropic (LLM) + Deepgram (ASR, Bahasa Indonesia)**.
+
+## Phase 0 progress (branch `feat/direction-b-foundation`)
+- ✅ Backend module pattern: `auth`, `projects`, `fieldwork_qc` migrated to router/service/repository;
+  domain errors mapped centrally. Test failure set identical to before (no regressions).
+- ✅ Frontend structure: login + all Fieldwork QC screens split into page / view / logic;
+  `store/requests` + `store/queries`; moleculs (`StatCard`, `FlagCard`); `AppShell`.
+- ✅ Conventions documented in [[architecture]].
+- ⏳ Real providers: needs `ANTHROPIC_API_KEY` + `DEEPGRAM_API_KEY`, then set
+  `TRANSCRIPTION_PROVIDER=deepgram` and test Bahasa transcripts + diarization.
+- ⏳ Pre-existing broken tests (auth/projects fixtures, phase2/phase5 imports) — fix before Phase 1.
+
 ## Phases
 
 | Phase | Scope | Done when |

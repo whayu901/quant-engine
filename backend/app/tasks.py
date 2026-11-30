@@ -15,8 +15,8 @@ def run_fieldwork_qc(batch_id: str):
     qc_status/qc_score per interview, recomputes per-interviewer anomaly scores,
     and rolls up batch.result_summary (counts per check + per status).
     """
-    from .models_fieldwork import FieldworkBatch, Interview, QCFlag, InterviewerScore
-    from . import fieldwork_qc
+    from .modules.fieldwork_qc.models import FieldworkBatch, Interview, QCFlag, InterviewerScore
+    from .modules.fieldwork_qc import engine as fieldwork_qc
 
     db = SessionLocal()
     try:
@@ -100,8 +100,8 @@ def import_fieldwork_batch(import_job_id: str):
     job.status="failed" with job.error set to the exception message.
     """
     from .models_phase1 import ImportJob, Integration
-    from .models_fieldwork import FieldworkBatch
-    from . import fieldwork_import, fieldwork_sources
+    from .modules.fieldwork_qc.models import FieldworkBatch
+    from .modules.fieldwork_qc import importer as fieldwork_import, sources as fieldwork_sources
 
     db = SessionLocal()
     try:
@@ -176,8 +176,8 @@ def verify_interview_audio(interview_id: str):
     - MediaAsset absent: return silently.
     - Any unexpected error: rollback and swallow (no crash).
     """
-    from .models_fieldwork import FieldworkBatch, Interview, QCFlag
-    from . import fieldwork_qc
+    from .modules.fieldwork_qc.models import FieldworkBatch, Interview, QCFlag
+    from .modules.fieldwork_qc import engine as fieldwork_qc
 
     db = SessionLocal()
     try:

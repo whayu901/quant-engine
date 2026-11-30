@@ -15,13 +15,17 @@ from . import models_phase4  # noqa: F401  (register phase 4 models)
 from . import models_phase5  # noqa: F401  (register phase 5 models)
 from . import models_enterprise  # noqa: F401  (register enterprise models)
 from . import models_phase1  # noqa: F401  (register ImportJob / Integration / Market)
-from . import models_fieldwork  # noqa: F401  (register fieldwork QC models)
 # from . import models_phase6  # noqa: F401  (temporarily disabled - duplicate table issue)
+from .core.http_errors import register_exception_handlers
 from .routers import (
-    auth, projects, transcripts, analyses, usage, chat, admin,
+    transcripts, analyses, usage, chat, admin,
     quantitative, rag_config, analysis, collaboration, websocket,
-    fieldwork_qc
 )
+# Domain modules (MVVM layout, see context/architecture.md). Importing the
+# router also registers the module's SQLAlchemy models.
+from .modules.auth import router as auth
+from .modules.projects import router as projects
+from .modules.fieldwork_qc import router as fieldwork_qc
 # enterprise router temporarily disabled due to import issue
 # from .routers import enterprise
 # Import Phase 6 multimodal router
@@ -48,6 +52,7 @@ app = FastAPI(title="Qual Engine API", version="0.1.0",
 # Add rate limiter to app state
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+register_exception_handlers(app)
 
 # Security Headers Middleware
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):

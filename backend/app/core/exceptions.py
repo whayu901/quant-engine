@@ -47,6 +47,12 @@ class ResourceAlreadyExistsException(DomainException):
         super().__init__(message, "ALREADY_EXISTS", {"resource": resource, "identifier": identifier})
 
 
+class ConflictException(DomainException):
+    """State conflict with a custom message (e.g. duplicate email)."""
+    def __init__(self, message: str, details: Optional[Dict[str, Any]] = None):
+        super().__init__(message, "CONFLICT", details)
+
+
 class BusinessRuleViolationException(DomainException):
     """Business rule violation exception"""
     def __init__(self, rule: str, message: str, details: Optional[Dict[str, Any]] = None):

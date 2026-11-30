@@ -25,7 +25,7 @@ from app import models_phase3  # noqa: F401
 from app import models_phase4  # noqa: F401
 from app import models_phase5  # noqa: F401
 from app import models_enterprise  # noqa: F401
-from app import models_fieldwork  # noqa: F401
+from app.modules.fieldwork_qc import models as _fieldwork_models  # noqa: F401
 from app.security import hash_pw
 import random
 

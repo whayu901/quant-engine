@@ -25,7 +25,7 @@ import io
 from datetime import datetime
 from typing import Any, Optional
 
-from .models_fieldwork import Interview
+from .models import Interview
 
 # Meta columns consumed into dedicated Interview fields (not survey answers).
 META_COLUMNS = {

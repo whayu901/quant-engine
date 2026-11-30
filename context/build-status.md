@@ -6,6 +6,14 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Direction B foundation — 2026-11-30 (branch `feat/direction-b-foundation`, not merged)
+
+Phase 0 of [[roadmap-indonesia]]: backend modules auth / projects / fieldwork_qc moved to the MVVM
+layout under `app/modules/`; frontend login + Fieldwork QC moved to the web-ecommerce structure
+(views + logic hooks + `store/requests` + `store/queries`). Verified: QC tests 45/45, full-suite
+failure set unchanged (39 failed / 25 errors, all pre-existing), end-to-end in the browser against
+the demo DB. Conventions: [[architecture]].
+
 ## Demo prep — 2026-11-30 (demo to Kadence: Mon 2026-12-07)
 
 Full-stack smoke test of the QC flow (login → batch list → dashboard → interview → resolve flag;

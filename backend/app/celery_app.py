@@ -10,7 +10,7 @@ from . import models_phase3  # noqa: F401
 from . import models_phase4  # noqa: F401
 from . import models_phase5  # noqa: F401
 from . import models_enterprise  # noqa: F401
-from . import models_fieldwork  # noqa: F401
+from .modules.fieldwork_qc import models as _fieldwork_models  # noqa: F401
 
 celery_app = Celery("qual_engine", broker=settings.redis_url, backend=settings.redis_url)
 celery_app.conf.update(

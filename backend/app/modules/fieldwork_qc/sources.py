@@ -25,11 +25,11 @@ def _fixture_path() -> pathlib.Path:
     """Resolve the sample CSV fixture relative to this source file.
 
     Layout:
-        backend/app/fieldwork_sources.py   <- __file__
+        backend/app/modules/fieldwork_qc/sources.py   <- __file__
         backend/tests/fixtures/            <- target directory
     """
     return (
-        pathlib.Path(__file__).parent.parent
+        pathlib.Path(__file__).resolve().parents[3]
         / "tests"
         / "fixtures"
         / "fieldwork_qc_sample.csv"
@@ -114,16 +114,16 @@ def _mock(integration, batch) -> list[dict]:
     """Offline dev/test provider.
 
     Reads the canonical 52-row sample CSV from tests/fixtures/ and returns its
-    raw rows via ``fieldwork_import._rows_from_bytes``.  Falls back to a small
+    raw rows via ``importer._rows_from_bytes``.  Falls back to a small
     hardcoded synthetic list when the fixture file is absent so this provider
     never crashes in a prod deploy without the tests/ tree.
     """
-    from . import fieldwork_import
+    from . import importer
 
     fixture = _fixture_path()
     if fixture.is_file():
         content = fixture.read_bytes()
-        return fieldwork_import._rows_from_bytes(content, "fieldwork_qc_sample.csv")
+        return importer._rows_from_bytes(content, "fieldwork_qc_sample.csv")
     # Fixture absent — return the synthetic fallback (copy, not the module-level list).
     return list(_SYNTHETIC_FALLBACK)
 
@@ -186,7 +186,7 @@ def fetch_interviews(integration, batch) -> list[dict]:
     """Dispatch to the registered source provider for ``integration.kind``.
 
     Returns a list of raw row dicts in csv.DictReader shape (string keys, string
-    or native cell values) — exactly what ``fieldwork_import._rows_from_bytes``
+    or native cell values) — exactly what ``importer._rows_from_bytes``
     returns for a CSV file.
 
     Raises:
