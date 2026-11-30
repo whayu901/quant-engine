@@ -14,6 +14,11 @@ layout under `app/modules/`; frontend login + Fieldwork QC moved to the web-ecom
 failure set unchanged (39 failed / 25 errors, all pre-existing), end-to-end in the browser against
 the demo DB. Conventions: [[architecture]].
 
+Test suite repaired on the same branch: **344 passed, 1 skipped, 0 failed**. App bugs found and
+fixed along the way: Clips & Reels router never mounted (missing jobs); `segment_index` → `idx` in
+RAG indexing + ingestion + integrations + live recorder; template chat sessions; `decode_token(None)`.
+Dead parallel architecture + its unit tests removed. Multimodal router still unmounted (known).
+
 ## Demo prep — 2026-11-30 (demo to Kadence: Mon 2026-12-07)
 
 Full-stack smoke test of the QC flow (login → batch list → dashboard → interview → resolve flag;

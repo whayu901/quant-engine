@@ -16,7 +16,7 @@ class TestAuthRegister:
         """Test successful user registration."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -33,7 +33,7 @@ class TestAuthRegister:
         """Test that register creates a user in the database."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -48,7 +48,7 @@ class TestAuthRegister:
         """Test that register creates an organization."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -60,7 +60,7 @@ class TestAuthRegister:
         """Test that duplicate email registration fails."""
         response = client.post("/auth/register", json={
             "email": test_user.email,
-            "password": "different123",
+            "password": "Different123",
             "org_name": "Different Org"
         })
 
@@ -75,7 +75,7 @@ class TestAuthRegister:
         """Test that invalid email format is rejected."""
         response = client.post("/auth/register", json={
             "email": "not-an-email",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -84,7 +84,7 @@ class TestAuthRegister:
     def test_register_missing_email(self, client: TestClient):
         """Test that missing email is rejected."""
         response = client.post("/auth/register", json={
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -103,32 +103,31 @@ class TestAuthRegister:
         """Test that missing org name is rejected."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
-            "password": "secure123"
+            "password": "Secure123"
         })
 
         assert response.status_code == 422
 
     def test_register_empty_password(self, client: TestClient):
-        """Test that empty password is accepted (validation test)."""
-        # Note: In real app, you might want to enforce minimum password length
+        """An empty password is rejected by the password policy."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
             "password": "",
             "org_name": "My Organization"
         })
 
-        # Depending on validation rules, might be 200 or 422
-        assert response.status_code in [200, 422]
+        assert response.status_code == 400
+        assert response.json()["detail"]["field"] == "password"
 
     def test_register_user_is_admin_by_default(self, client: TestClient, db):
         """Test that first user created is admin."""
         response = client.post("/auth/register", json={
             "email": "admin@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
-        assert response.status_code == 200
+        assert response.status_code == 201  # register returns 201 Created
         # New user should be admin
         from app.models import User
         user = db.query(User).filter_by(email="admin@test.com").first()
@@ -138,7 +137,7 @@ class TestAuthRegister:
         """Test that returned token is valid."""
         response = client.post("/auth/register", json={
             "email": "newuser@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "My Organization"
         })
 
@@ -206,7 +205,8 @@ class TestAuthLogin:
             "password": ""
         })
 
-        assert response.status_code == 401
+        # OAuth2PasswordRequestForm treats an empty password as missing input.
+        assert response.status_code == 422
 
     def test_login_case_sensitive_email(self, client: TestClient, test_user):
         """Test that email is case-insensitive in login."""
@@ -272,7 +272,7 @@ class TestAuthMe:
         """Test getting current user without token."""
         response = client.get("/auth/me")
 
-        assert response.status_code == 403
+        assert response.status_code == 401  # no bearer token
 
     def test_me_with_invalid_token(self, client: TestClient):
         """Test getting current user with invalid token."""
@@ -424,7 +424,7 @@ class TestAuthIntegration:
         # Register
         reg_response = client.post("/auth/register", json={
             "email": "testflow@test.com",
-            "password": "secure123",
+            "password": "Secure123",
             "org_name": "Test Organization"
         })
 
@@ -445,7 +445,7 @@ class TestAuthIntegration:
         # Login with same credentials
         login_response = client.post("/auth/login", data={
             "username": "testflow@test.com",
-            "password": "secure123"
+            "password": "Secure123"
         })
 
         assert login_response.status_code == 200

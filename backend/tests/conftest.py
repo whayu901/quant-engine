@@ -15,7 +15,7 @@ from typing import Generator
 from pathlib import Path
 
 # SQLAlchemy
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker, Session
 
 # FastAPI
@@ -35,6 +35,19 @@ from app import security, schemas
 # DATABASE CONFIGURATION
 # ============================================================================
 
+@pytest.fixture(scope="session", autouse=True)
+def _isolated_media_dir(tmp_path_factory):
+    """Keep test uploads out of the repo: point local storage at a temp dir."""
+    from app.storage import storage
+    if hasattr(storage, "base"):  # LocalStorage only; S3 is never used in tests
+        previous = storage.base
+        storage.base = str(tmp_path_factory.mktemp("media"))
+        yield
+        storage.base = previous
+    else:
+        yield
+
+
 @pytest.fixture(scope="session")
 def db_engine():
     """Create an in-memory SQLite database for testing."""
@@ -45,6 +58,16 @@ def db_engine():
         connect_args={"check_same_thread": False},
         echo=False  # Set to True for SQL debugging
     )
+
+    # pysqlite manages transactions itself and breaks SAVEPOINT; hand control
+    # back to SQLAlchemy (documented recipe) so per-test rollback isolation works.
+    @event.listens_for(engine, "connect")
+    def _no_pysqlite_tx(dbapi_connection, _record):
+        dbapi_connection.isolation_level = None
+
+    @event.listens_for(engine, "begin")
+    def _explicit_begin(conn):
+        conn.exec_driver_sql("BEGIN")
 
     # Create all tables
     Base.metadata.create_all(bind=engine)
@@ -63,10 +86,15 @@ def SessionLocalTest(db_engine):
 
 @pytest.fixture
 def db(SessionLocalTest) -> Generator[Session, None, None]:
-    """Provide a database session for each test."""
+    """Provide a database session for each test.
+
+    The whole test runs inside one outer transaction that is rolled back at the
+    end. `create_savepoint` turns the app's/factories' `commit()` calls into
+    savepoint releases, so nothing a test writes leaks into the next test.
+    """
     connection = SessionLocalTest.kw['bind'].connect()
     transaction = connection.begin()
-    session = SessionLocalTest(bind=connection)
+    session = SessionLocalTest(bind=connection, join_transaction_mode="create_savepoint")
 
     yield session
 
@@ -84,16 +112,33 @@ def override_get_db(db):
     return _override
 
 
+def _rate_limiters():
+    """Every slowapi Limiter the app uses (the app-wide one + per-router ones)."""
+    from app import main as app_main
+    from app.modules.auth import router as auth_router
+    return [app_main.limiter, auth_router.limiter]
+
+
 @pytest.fixture
 def client(override_get_db):
-    """Provide a FastAPI TestClient with mocked database."""
+    """Provide a FastAPI TestClient with mocked database.
+
+    Rate limits are disabled: the suite registers/logs in far more often than
+    the production limits (e.g. 5 registrations/minute) allow.
+    """
     app.dependency_overrides[get_db] = override_get_db
+    limiters = _rate_limiters()
+    previous = [lim.enabled for lim in limiters]
+    for lim in limiters:
+        lim.enabled = False
 
     with TestClient(app) as test_client:
         yield test_client
 
     # Clear overrides
     app.dependency_overrides.clear()
+    for lim, was in zip(limiters, previous):
+        lim.enabled = was
 
 
 # ============================================================================
@@ -569,6 +614,19 @@ def test_viewer_user(db, test_org):
         email="viewer@test.com",
         role="viewer",
         password="viewerpass123"
+    )
+
+
+@pytest.fixture
+def test_user(db, test_org):
+    """A plain active user (researcher) whose password meets the password policy.
+    The plain password is available as `test_user._password`."""
+    return UserFactory.create(
+        db,
+        org=test_org,
+        email="user@test.com",
+        role="researcher",
+        password="UserPass123",
     )
 
 

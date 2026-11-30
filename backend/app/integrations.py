@@ -109,7 +109,7 @@ class GenericJSONImporter(BaseImporter):
                     text=seg.get('text', ''),
                     start_time=seg.get('start_time'),
                     end_time=seg.get('end_time'),
-                    segment_index=idx,
+                    idx=idx,
                     metadata=json.dumps(seg.get('metadata', {}))
                 )
                 self.db.add(segment)

@@ -123,7 +123,12 @@ each move. No big-bang rewrite.
 - ✅ Conventions documented in [[architecture]].
 - ⏳ Real providers: needs `ANTHROPIC_API_KEY` + `DEEPGRAM_API_KEY`, then set
   `TRANSCRIPTION_PROVIDER=deepgram` and test Bahasa transcripts + diarization.
-- ⏳ Pre-existing broken tests (auth/projects fixtures, phase2/phase5 imports) — fix before Phase 1.
+- ✅ Test suite green (344 passed, 1 skipped; was 284 passed / 39 failed / 25 errors / 2 files
+  not collectable). Fixing it surfaced **real app bugs**, now fixed: the **Clips & Reels router
+  was never mounted** (missing background jobs, now implemented); **RAG indexing and every
+  segment-writing ingestion path** (XLSX/WhatsApp upload, integrations, live recorder) used a
+  non-existent `segment_index` column; chat sessions from a template saved messages with no
+  session id; `decode_token(None)` crashed.
 
 ## Phases
 

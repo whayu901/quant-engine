@@ -34,7 +34,10 @@ def create_token(sub: str) -> str:
     return jwt.encode({"sub": sub, "exp": exp}, settings.secret_key, algorithm=ALGO)
 
 
-def decode_token(token: str):
+def decode_token(token: str | None):
+    """User id (`sub`) from a valid token; None for a missing/invalid/expired one."""
+    if not token:
+        return None
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[ALGO]).get("sub")
     except JWTError:

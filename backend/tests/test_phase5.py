@@ -2,6 +2,8 @@
 Phase 5: Module D - Clips and Reels Tests
 """
 
+import os
+import tempfile
 import pytest
 import json
 from fastapi.testclient import TestClient
@@ -14,10 +16,11 @@ from app.main import app
 from app.database import Base, get_db
 from app.models import User, Org, Project, Transcript, TranscriptSegment, MediaAsset
 from app.models_phase5 import Clip, Reel, ReelItem, ClipTemplate, ShareLink
-from app.security import hash_password
+from app.security import create_token, hash_pw as hash_password
 
 # Test database setup
-SQLALCHEMY_DATABASE_URL = "sqlite:///./test_phase5.db"
+# Throwaway file DB in the OS temp dir (not the repo).
+SQLALCHEMY_DATABASE_URL = "sqlite:///" + os.path.join(tempfile.mkdtemp(prefix="qe_phase5_"), "test.db")
 engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -32,13 +35,18 @@ def override_get_db():
         db.close()
 
 
-app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
 
 
 @pytest.fixture
-def test_db():
-    """Create a test database session"""
+def test_db(monkeypatch):
+    """Create a test database session.
+
+    Background jobs (clip extraction / reel compilation) open their own session
+    via app.tasks.SessionLocal; point it at this test database too.
+    """
+    import app.tasks as tasks_module
+    monkeypatch.setattr(tasks_module, "SessionLocal", TestingSessionLocal)
     db = TestingSessionLocal()
     try:
         # Clear existing data
@@ -55,8 +63,10 @@ def test_db():
         db.query(Org).delete()
         db.commit()
 
+        app.dependency_overrides[get_db] = override_get_db
         yield db
     finally:
+        app.dependency_overrides.pop(get_db, None)
         db.close()
 
 
@@ -68,9 +78,8 @@ def test_data(test_db):
         id=str(uuid.uuid4()),
         name="Test Org",
         plan="pro",
-        country="ID",
-        currency="IDR",
-        data_region="ap-southeast-3"
+        # country/currency/data_region are planned Org fields (Indonesia layer),
+        # not columns yet — see context/roadmap-indonesia.md.
     )
     test_db.add(org)
 
@@ -79,7 +88,7 @@ def test_data(test_db):
         id=str(uuid.uuid4()),
         email="test@example.com",
         hashed_password=hash_password("password"),
-        full_name="Test User",
+        name="Test User",
         role="researcher",
         org_id=org.id
     )
@@ -99,10 +108,11 @@ def test_data(test_db):
     media_asset = MediaAsset(
         id=str(uuid.uuid4()),
         filename="test_video.mp4",
-        file_type="video/mp4",
-        file_size=1024000,
+        content_type="video/mp4",
+        kind="video",
         storage_key="test/video.mp4",
-        org_id=org.id
+        org_id=org.id,
+        project_id=project.id,
     )
     test_db.add(media_asset)
 
@@ -126,7 +136,7 @@ def test_data(test_db):
             text=f"This is segment {i}. It contains important insights.",
             start_sec=i * 10.0,
             end_sec=(i + 1) * 10.0,
-            segment_idx=i
+            idx=i
         )
         test_db.add(segment)
 
@@ -144,11 +154,7 @@ def test_data(test_db):
 @pytest.fixture
 def auth_headers(test_data):
     """Get authentication headers"""
-    response = client.post("/api/v1/auth/login", json={
-        "email": "test@example.com",
-        "password": "password"
-    })
-    token = response.json()["access_token"]
+    token = create_token(test_data["user"].id)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -553,33 +559,34 @@ class TestMediaProcessor:
         # ffmpeg might not be installed in test environment
         # Just check the service initializes
 
-    def test_mock_clip_extraction(self):
+    def test_mock_clip_extraction(self, tmp_path):
         """Test mock clip extraction"""
         from app.services.media_processor import MediaProcessor
 
         processor = MediaProcessor()
-        # Mock extraction (ffmpeg not required)
+        processor.ffmpeg_path = None  # force the mock path even if ffmpeg is installed
         result = processor.extract_clip(
-            input_path="/fake/input.mp4",
-            output_path="/fake/output.mp4",
+            input_path=str(tmp_path / "input.mp4"),
+            output_path=str(tmp_path / "output.mp4"),
             start_time=10.0,
             end_time=20.0
         )
         # Mock should always succeed
         assert result is True
 
-    def test_mock_reel_compilation(self):
+    def test_mock_reel_compilation(self, tmp_path):
         """Test mock reel compilation"""
         from app.services.media_processor import MediaProcessor
 
         processor = MediaProcessor()
+        processor.ffmpeg_path = None  # force the mock path even if ffmpeg is installed
         clips = [
-            {"path": "/fake/clip1.mp4"},
-            {"path": "/fake/clip2.mp4"}
+            {"path": str(tmp_path / "clip1.mp4")},
+            {"path": str(tmp_path / "clip2.mp4")}
         ]
         result = processor.compile_reel(
             clips=clips,
-            output_path="/fake/reel.mp4",
+            output_path=str(tmp_path / "reel.mp4"),
             transition_style="fade",
             resolution="1080p"
         )

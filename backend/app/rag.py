@@ -69,6 +69,9 @@ class RAGService:
             user_id=user_id,
             title=title or f"Chat - {datetime.now().strftime('%Y-%m-%d %H:%M')}"
         )
+        # Flush first so session.id exists before template messages reference it.
+        self.db.add(session)
+        self.db.flush()
 
         # Apply template if provided
         if template_id:
@@ -94,7 +97,6 @@ class RAGService:
                     )
                     self.db.add(chat_msg)
 
-        self.db.add(session)
         self.db.commit()
 
         return session

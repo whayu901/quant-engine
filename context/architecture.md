@@ -46,9 +46,18 @@ for form errors; the response keeps the `{"detail": {"message", "field"}}` shape
 collaboration, admin, usage, websocket, multimodal. Migrate one module per change, API paths
 unchanged, test failure list unchanged or shorter.
 
-**Dead code to delete later** (only referenced by unit tests): `app/core/{database,security,cache}.py`,
-`app/core/domain`, `app/core/interfaces`, `app/controllers/`, `app/repositories/`,
-`app/services/auth_service.py`.
+**Removed 2026-11-30:** the unused parallel "clean architecture" attempt (`app/core/{database,
+security,cache}.py`, `app/core/domain`, `app/core/interfaces`, `app/controllers/`,
+`app/repositories/`, `app/services/auth_service.py`) and its `tests/unit/`. Nothing imported it.
+
+**Known broken, not mounted:** `routers/multimodal.py` (waveform / video sync). It needs
+`deps.get_current_active_user` and `settings.STORAGE_PATH`, and importing it pulls in
+`models_phase6`, which redefines `media_processing_jobs` and crashes startup. `main.py` swallows
+its `ImportError`. Not on the Indonesia P0/P1 path; fix when that feature is picked up.
+
+**Tests:** `cd backend && pytest` → 344 passed, 1 skipped (needs seed data). Every test runs in a
+rolled-back transaction (SQLite savepoints), rate limits are off, and uploads go to a temp dir.
+Async tests run via `pytest-asyncio` (`asyncio_mode = auto`).
 
 ## Frontend conventions — follow `elangsung/web-ecommerce` (structure, not stack)
 

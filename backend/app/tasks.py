@@ -375,3 +375,137 @@ def run_analysis(analysis_id: str):
             db.commit()
     finally:
         db.close()
+
+
+# ---------------------------------------------------------------------------
+# Clips & reels (queued by routers/clips.py via FastAPI BackgroundTasks).
+# Without these the clips router failed to import and was silently never
+# mounted (main.py wraps the import in try/except ImportError).
+# ---------------------------------------------------------------------------
+
+def _store_rendered_video(db, *, org_id, project_id, local_file, key, filename):
+    """Persist a rendered file to storage and register it as a MediaAsset."""
+    with open(local_file, "rb") as fh:
+        storage.save(key, fh.read())
+    asset = models.MediaAsset(org_id=org_id, project_id=project_id, filename=filename,
+                              content_type="video/mp4", kind="video", storage_key=key)
+    db.add(asset)
+    db.flush()
+    return asset
+
+
+def _finish_job(job, *, ok: bool, result=None, error=None):
+    job.status = "completed" if ok else "failed"
+    job.progress = 100 if ok else job.progress
+    job.result = result
+    job.error_message = error
+    job.completed_at = datetime.utcnow()
+    if job.started_at:
+        job.duration_seconds = (job.completed_at - job.started_at).total_seconds()
+
+
+def process_clip_extraction(clip_id: str, job_id: str):
+    """Cut [start_time, end_time] out of the clip's source media."""
+    import os
+    import tempfile
+    from .models_phase5 import Clip, MediaProcessingJob
+    from .services.media_processor import MediaProcessor
+
+    db = SessionLocal()
+    try:
+        clip, job = db.get(Clip, clip_id), db.get(MediaProcessingJob, job_id)
+        if not clip or not job:
+            return
+        job.status, job.started_at, clip.status = "processing", datetime.utcnow(), "processing"
+        db.commit()
+
+        source = db.get(models.MediaAsset, clip.source_media_id) if clip.source_media_id else None
+        if not source:
+            clip.status, clip.error_message = "failed", "Source media not found"
+            _finish_job(job, ok=False, error=clip.error_message)
+            db.commit()
+            return
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, f"clip_{clip.id}.mp4")
+            ok = MediaProcessor().extract_clip(storage.local_path(source.storage_key), out,
+                                               clip.start_time, clip.end_time)
+            if not ok or not os.path.exists(out):
+                raise RuntimeError("clip extraction failed")
+            asset = _store_rendered_video(
+                db, org_id=clip.org_id, project_id=clip.project_id, local_file=out,
+                key=f"clips/{clip.org_id}/{clip.id}.mp4", filename=f"{clip.name}.mp4")
+
+        clip.clip_media_id, clip.status, clip.error_message = asset.id, "ready", None
+        _finish_job(job, ok=True, result={"media_id": asset.id})
+        db.commit()
+    except Exception as e:  # noqa
+        db.rollback()
+        clip, job = db.get(Clip, clip_id), db.get(MediaProcessingJob, job_id)
+        if clip:
+            clip.status, clip.error_message = "failed", str(e)[:1000]
+        if job:
+            _finish_job(job, ok=False, error=str(e)[:1000])
+        db.commit()
+    finally:
+        db.close()
+
+
+def process_reel_compilation(reel_id: str, job_id: str):
+    """Stitch the reel's ready clips (in position order) into one video."""
+    import os
+    import tempfile
+    from .models_phase5 import Clip, MediaProcessingJob, Reel, ReelItem
+    from .services.media_processor import MediaProcessor
+
+    db = SessionLocal()
+    try:
+        reel, job = db.get(Reel, reel_id), db.get(MediaProcessingJob, job_id)
+        if not reel or not job:
+            return
+        job.status, job.started_at, reel.status = "processing", datetime.utcnow(), "processing"
+        db.commit()
+
+        items = (db.query(ReelItem).filter(ReelItem.reel_id == reel_id)
+                 .order_by(ReelItem.position.asc()).all())
+        inputs, total = [], 0.0
+        for item in items:
+            clip = db.get(Clip, item.clip_id)
+            media = db.get(models.MediaAsset, clip.clip_media_id) if clip and clip.clip_media_id else None
+            if not media:
+                raise RuntimeError(f"clip {item.clip_id} has no rendered media yet")
+            inputs.append({"path": storage.local_path(media.storage_key),
+                           "title": item.title_overlay, "subtitle": item.subtitle_overlay})
+            total += clip.duration or 0.0
+        if not inputs:
+            raise RuntimeError("reel has no clips")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = os.path.join(tmp, f"reel_{reel.id}.mp4")
+            ok = MediaProcessor().compile_reel(
+                clips=inputs, output_path=out,
+                transition_style=reel.transition_style or "fade",
+                transition_duration=reel.transition_duration or 0.5,
+                resolution=reel.resolution or "1080p",
+                aspect_ratio=reel.aspect_ratio or "16:9",
+                intro_text=reel.intro_text, outro_text=reel.outro_text)
+            if not ok or not os.path.exists(out):
+                raise RuntimeError("reel compilation failed")
+            asset = _store_rendered_video(
+                db, org_id=reel.org_id, project_id=reel.project_id, local_file=out,
+                key=f"reels/{reel.org_id}/{reel.id}.mp4", filename=f"{reel.name}.mp4")
+
+        reel.reel_media_id, reel.total_duration = asset.id, total
+        reel.status, reel.error_message = "ready", None
+        _finish_job(job, ok=True, result={"media_id": asset.id, "clips": len(inputs)})
+        db.commit()
+    except Exception as e:  # noqa
+        db.rollback()
+        reel, job = db.get(Reel, reel_id), db.get(MediaProcessingJob, job_id)
+        if reel:
+            reel.status, reel.error_message = "failed", str(e)[:1000]
+        if job:
+            _finish_job(job, ok=False, error=str(e)[:1000])
+        db.commit()
+    finally:
+        db.close()

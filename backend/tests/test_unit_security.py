@@ -23,8 +23,11 @@ class TestPasswordHashing:
         assert isinstance(hashed, str)
         # Hash should not be the plain password
         assert hashed != password
-        # Hash should be deterministic
-        assert security.hash_pw(password) == hashed
+        # bcrypt salts every hash: a second hash differs, yet both verify
+        second = security.hash_pw(password)
+        assert second != hashed
+        assert security.verify_pw(password, hashed)
+        assert security.verify_pw(password, second)
 
     def test_verify_correct_password(self):
         """Test that correct password verifies."""

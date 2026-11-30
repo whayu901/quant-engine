@@ -303,7 +303,7 @@ class VectorStoreService:
         # Get segments
         segments = self.db.query(TranscriptSegment).filter_by(
             transcript_id=transcript_id
-        ).order_by(TranscriptSegment.segment_index).all()
+        ).order_by(TranscriptSegment.idx).all()
 
         # Chunk the transcript
         chunks = self.chunking_service.chunk_transcript(segments)

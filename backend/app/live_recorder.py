@@ -237,7 +237,7 @@ class LiveRecorder:
                             start_time=seg["start_time"],
                             end_time=seg["end_time"],
                             text=seg["text"],
-                            segment_index=idx
+                            idx=idx
                         )
                         self.db.add(segment)
 

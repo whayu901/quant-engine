@@ -12,7 +12,8 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from app.models_phase2 import (
     AnalysisGrid, GridCell, Evidence, ContentAnalysisReport,
-    Theme, Insight, AnalysisType, GridType
+    AnalysisTheme as Theme,  # renamed to avoid clashing with app.models.Theme
+    Insight, AnalysisType, GridType
 )
 from app.analysis_grid import AnalysisGridService, EvidenceService
 from app.content_analysis import ContentAnalysisService
@@ -276,7 +277,7 @@ class TestPhase2Integration:
         try:
             from app.models_phase2 import (
                 AnalysisGrid, GridCell, Evidence,
-                ContentAnalysisReport, Theme, Insight
+                ContentAnalysisReport, AnalysisTheme, Insight
             )
             assert True
         except ImportError:

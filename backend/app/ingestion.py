@@ -81,7 +81,7 @@ class XLSXParser:
                     transcript_id=transcript.id,
                     speaker=resp['respondent_id'],
                     text=resp['response'],
-                    segment_index=idx,
+                    idx=idx,
                     metadata=json.dumps({
                         'question': resp['question'],
                         **resp['metadata']
@@ -158,7 +158,7 @@ class TranscriptTranslator:
         # Mock translation - in production, use actual translation service
         segments = db.query(TranscriptSegment).filter_by(
             transcript_id=transcript_id
-        ).order_by(TranscriptSegment.segment_index).all()
+        ).order_by(TranscriptSegment.idx).all()
 
         translated_count = 0
         for segment in segments:
@@ -260,7 +260,7 @@ class WhatsAppImporter:
                     transcript_id=transcript.id,
                     speaker=msg['sender'],
                     text=msg['message'],
-                    segment_index=idx,
+                    idx=idx,
                     metadata=json.dumps({
                         'timestamp': msg['timestamp'],
                         'source': 'whatsapp'

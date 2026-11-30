@@ -192,7 +192,7 @@ class TestVectorStoreService:
         for i in range(3):
             segment = TranscriptSegment(
                 transcript_id="trans_1",
-                segment_index=i,
+                idx=i,
                 speaker=f"Speaker{i+1}",
                 text=f"This is test segment {i} with some content."
             )
@@ -307,7 +307,7 @@ class TestRAGService:
         """Test creating a chat session"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
@@ -332,7 +332,7 @@ class TestRAGService:
         """Test chat functionality with mock responses"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
@@ -371,7 +371,7 @@ class TestRAGService:
         """Test chat with RAG context retrieval"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
@@ -415,7 +415,7 @@ class TestRAGService:
         """Test retrieving chat history"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
@@ -446,7 +446,7 @@ class TestRAGService:
         """Test suggested questions generation"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
@@ -481,7 +481,7 @@ class TestChatTemplates:
     def test_create_chat_template(self, db_session):
         """Test creating a chat template"""
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
 
         db_session.add_all([org, user])
         db_session.commit()
@@ -516,7 +516,7 @@ class TestChatTemplates:
         """Test applying a template to a chat session"""
         # Create test data
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         # Create template
@@ -560,7 +560,7 @@ class TestSavedPrompts:
     def test_create_saved_prompt(self, db_session):
         """Test creating a saved prompt"""
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
 
         db_session.add_all([org, user])
         db_session.commit()
@@ -623,7 +623,7 @@ class TestSemanticSearchLog:
     def test_log_search(self, db_session):
         """Test logging a semantic search"""
         org = Org(id="org_1", name="Test Org")
-        user = User(id="user_1", email="test@example.com", org_id="org_1")
+        user = User(id="user_1", email="test@example.com", org_id="org_1", hashed_password="x")
         project = Project(id="proj_1", org_id="org_1", name="Test Project")
 
         db_session.add_all([org, user, project])
