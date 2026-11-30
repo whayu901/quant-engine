@@ -12,6 +12,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
 import type { MapPoint } from '@/components/fieldwork/InterviewMap';
 import { qcStatusColor, severityColor } from '@/components/fieldwork/qcStatus';
+import { checkLabel, describeFlag, naturalCompare } from '@/components/fieldwork/flagText';
 import { useBatch, useInterview, useResolveFlag } from '@/lib/hooks/useFieldwork';
 import { DEFAULT_GPS_BBOX, type GpsBbox, type QCFlag } from '@/types/fieldwork';
 
@@ -51,7 +52,7 @@ export default function InterviewDetailPage() {
   const bbox: GpsBbox = (batch.data?.rules?.['gps_bbox'] as GpsBbox) ?? DEFAULT_GPS_BBOX;
   const hasGps = iv.gps_lat != null && iv.gps_lng != null;
   const answers = iv.answers ?? {};
-  const answerKeys = Object.keys(answers).sort();
+  const answerKeys = Object.keys(answers).sort(naturalCompare);
 
   const mapPoints: MapPoint[] = hasGps ? [{
     lat: iv.gps_lat as number, lng: iv.gps_lng as number,
@@ -146,17 +147,25 @@ export default function InterviewDetailPage() {
           <Typography variant="h6" gutterBottom>QC flags ({iv.flags.length})</Typography>
           {iv.flags.length === 0 ? <Typography variant="body2" color="text.secondary">No flags — clean.</Typography> : (
             <Stack spacing={2}>
-              {iv.flags.map((f) => (
+              {[...iv.flags].sort((a, b) => Number(b.severity === 'critical') - Number(a.severity === 'critical')).map((f) => (
                 <Box key={f.id} sx={{ p: 1.5, border: '1px solid', borderColor: 'divider', borderRadius: 2,
                                       opacity: f.status === 'dismissed' ? 0.5 : 1 }}>
                   <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
-                    <Chip size="small" label={f.check} color={severityColor(f.severity)} />
+                    <Chip size="small" label={checkLabel(f.check)} color={severityColor(f.severity)} />
                     <Typography variant="caption" color="text.secondary">{f.severity}</Typography>
                     {f.status !== 'open' && <Chip size="small" variant="outlined" label={f.status} sx={{ textTransform: 'capitalize' }} />}
                   </Stack>
-                  <Box component="pre" sx={{ m: 0, fontSize: 11, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
-                                            color: 'text.secondary', maxHeight: 120, overflow: 'auto' }}>
-                    {JSON.stringify(f.detail ?? {}, null, 2)}
+                  {describeFlag(f.check, f.detail as Record<string, unknown> | null, iv.external_id) && (
+                    <Typography variant="body2" sx={{ mb: 0.5 }}>
+                      {describeFlag(f.check, f.detail as Record<string, unknown> | null, iv.external_id)}
+                    </Typography>
+                  )}
+                  <Box component="details" sx={{ '& summary': { cursor: 'pointer', fontSize: 11, color: 'text.secondary' } }}>
+                    <summary>Raw evidence</summary>
+                    <Box component="pre" sx={{ m: 0, mt: 0.5, fontSize: 11, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                                              color: 'text.secondary', maxHeight: 120, overflow: 'auto' }}>
+                      {JSON.stringify(f.detail ?? {}, null, 2)}
+                    </Box>
                   </Box>
                   <Divider sx={{ my: 1 }} />
                   <Stack direction="row" spacing={1}>

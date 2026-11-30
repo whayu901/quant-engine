@@ -4,11 +4,17 @@ tags: [anchor, goals]
 # Goals
 
 ## North star
-Build the AI platform for **market-research operations in Southeast Asia**, and use it to win
+Build the AI platform for **market-research operations — Indonesia first, then Southeast Asia** — and use it to win
 **Kadence International** — by owning the parts of the research workflow that CoLoop.ai and generic
 AI tools don't touch.
 
-## Direction A (locked 2026-06-30)
+## Direction B (2026-11-30) — CURRENT
+Kadence's president director: "good, but not as complete as CoLoop". So: **Indonesia first** (SEA
+parked), make the qual platform **CoLoop-complete for real** (working UI, real AI, Bahasa Indonesia,
+Google Meet / Zoom / Teams recording), keep Fieldwork QC as the differentiator, and clean the
+architecture as we go. Plan: [[roadmap-indonesia]]. Decision: [[2026-11-30-direction-B-indonesia-coloop-complete]].
+
+## Direction A (2026-06-30) — superseded by B
 The CoLoop-parity qual platform is **already built** (Phase 0-7: auth, ingestion, analysis grid,
 RAG/chat, quant, collaboration/enterprise, media, visualization). We treat that as a **table-stakes
 base — keep it, but stop expanding it as the differentiator.** Energy now goes to the moat.
@@ -20,7 +26,12 @@ base — keep it, but stop expanding it as the differentiator.** Energy now goes
    (SurveyToGo / tSurvey / KOINS / WhatsApp).
 3. _(Later)_ Beat CoLoop more broadly on qual + add quant depth — only after 1 and 2.
 
-## Non-goals (do not drift into these)
+## Non-goals under Direction B
+- NO — SEA-wide work (Taglish/Singlish, PDPA, other markets) before Indonesia is complete.
+- NO — big-bang rewrite of backend or frontend; migrate module by module, keep the app working.
+- NO — inventing new algorithms where a parity module already exists; finish and wire it.
+
+## Old non-goals under Direction A (superseded)
 - NO — expanding the existing qual-parity features as the differentiator. They're table-stakes, done.
 - NO — "beating CoLoop on qual analysis" *right now*. That's a later phase.
 - NO — a generic CoLoop clone (we already have the parity; the point is the moat on top).

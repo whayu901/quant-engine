@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     # Infra
     database_url: str = "sqlite:///./qualengine.db"
     redis_url: str = "redis://localhost:6379/0"
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:3000,http://localhost:5173"
 
     # Auth
     secret_key: str = "dev-secret-change-me"

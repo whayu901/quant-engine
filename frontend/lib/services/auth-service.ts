@@ -1,4 +1,5 @@
 import { apiClient } from '../api-client';
+import { setAuthCookie, clearAuthCookie } from '../auth-cookie';
 import type {
   LoginRequest,
   LoginResponse,
@@ -264,6 +265,7 @@ class AuthService {
   private setToken(token: string): void {
     if (typeof window === 'undefined') return;
     localStorage.setItem(this.TOKEN_KEY, token);
+    setAuthCookie(token);
   }
 
   /**
@@ -291,6 +293,7 @@ class AuthService {
     localStorage.removeItem(this.TOKEN_KEY);
     localStorage.removeItem(this.REFRESH_TOKEN_KEY);
     localStorage.removeItem(this.USER_KEY);
+    clearAuthCookie();
   }
 }
 

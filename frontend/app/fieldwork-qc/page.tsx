@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -38,9 +38,18 @@ export default function FieldworkBatchesPage() {
   // Projects to attach a batch to (best-effort; create still possible via id).
   const { data: projects } = useQuery<ProjectLite[]>({
     queryKey: ['projects', 'lite'],
-    queryFn: () => apiClient.get<ProjectLite[]>('/api/projects'),
+    // Backend: GET /projects -> PaginatedResponse<Project> ({ items, total, ... }).
+    queryFn: async () => {
+      const res = await apiClient.get<{ items: ProjectLite[] } | ProjectLite[]>('/projects');
+      return Array.isArray(res) ? res : res.items ?? [];
+    },
     retry: false,
   });
+
+  // Pre-select the only project so the demo flow is just "name -> Create".
+  useEffect(() => {
+    if (!projectId && projects?.length === 1) setProjectId(projects[0].id);
+  }, [projects, projectId]);
 
   const onCreate = () => {
     if (!name || !projectId) return;

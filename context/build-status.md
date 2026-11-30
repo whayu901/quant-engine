@@ -6,6 +6,20 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Demo prep — 2026-11-30 (demo to Kadence: Mon 2026-12-07)
+
+Full-stack smoke test of the QC flow (login → batch list → dashboard → interview → resolve flag;
+import CSV → run → results match answer key). Fixed demo blockers:
+- **Login loop:** token lived only in localStorage but `middleware.ts` gates on the `qe_token`
+  cookie → every protected page bounced to /login. Now synced (`frontend/lib/auth-cookie.ts`).
+- **CORS:** Docker backend allowed only :5173 (Vite era); Next.js runs on :3000. Added to compose + default.
+- **db port 5433** remap (noted 2026-07-01) was never committed — now in `docker-compose.yml`.
+- **New batch dialog** called `/api/projects` (404) → now `/projects`, single project pre-selected.
+- **Flag evidence** shown as plain-language sentences (raw JSON behind a toggle); human check labels;
+  critical flags first; answers sorted q1..q10; chart animations off (no half-drawn charts).
+Runbook + talk track: [[demo-runbook]]. Known: frontend `Dockerfile` is still Vite-era — run the
+frontend natively (`npm run build && npm run start`).
+
 ## Built — THE MOAT: Fieldwork QC / Verifier ✅ (new)
 
 End-to-end and **validated against synthetic ground truth** (52 interviews; detector output matches

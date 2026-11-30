@@ -6,8 +6,8 @@
 win **Kadence International** as a client by doing what CoLoop.ai can't.
 
 ## Session-start protocol (every time)
-1. Read `context/00-START-HERE.md`, `context/goals.md`, `context/strategy-vs-coloop.md`,
-   `context/build-status.md`.
+1. Read `context/00-START-HERE.md`, `context/goals.md`, `context/roadmap-indonesia.md`,
+   `context/strategy-vs-coloop.md`, `context/build-status.md`.
 2. Don't rebuild or re-decide settled things; check `context/decisions/` for the *why*.
 3. If a request conflicts with `goals.md` or its non-goals, flag it and ask. Do not silently drift.
 
@@ -17,17 +17,17 @@ win **Kadence International** as a client by doing what CoLoop.ai can't.
 with `context/goals.md` or `context/strategy-vs-coloop.md`, **the vault wins.** (One old doc
 literally says the goal is to "compete with coloop.ai" on qual — that is the superseded strategy.)
 
-## The rule that prevents drift (Direction A — locked 2026-06-30)
-The codebase ALREADY contains CoLoop-parity qual features (analysis grids, concept testing,
-content analysis, open-ends, RAG/chat, clips, live recorder, integrations). **These are DONE and
-count as table-stakes — do NOT keep expanding them as the differentiator.**
-
-The next priority is the layer CoLoop structurally can't reach:
-1. **Fieldwork QC / Verifier** — the wedge. NOT built yet. Highest leverage.
-2. **The Southeast Asia layer** — code-mix ASR, in-region hosting/compliance, local integrations.
-
-Competing with CoLoop broadly on qual is a **LATER** phase, not now. If you're adding more
-qual-analysis parity features "to beat CoLoop," stop — that's the drift we are correcting.
+## The rule that prevents drift (Direction B — 2026-11-30, supersedes A)
+Kadence's buyer judged us against CoLoop and found us incomplete. Current direction:
+1. **Indonesia first** — SEA layer parked.
+2. **CoLoop-complete for real**: the qual modules mostly exist in the backend but run on mocks, some
+   aren't mounted, and there is almost no qual UI. Finish + wire + build UI; don't reinvent.
+3. **Meeting integrations** (Google Meet, Zoom, Teams) for recording are first-class.
+4. **Fieldwork QC** stays as the differentiator; don't expand it now.
+5. **Architecture**: backend by domain module, MVVM-style (router=View, service+DTO=ViewModel,
+   model+repository=Model); frontend follows `elangsung/web-ecommerce` (thin page / view / logic hook).
+   Incremental migration only.
+Plan + gap matrix: `context/roadmap-indonesia.md`.
 
 ## Keeping this memory fresh
 - Meaningful decision -> append a dated note to `context/decisions/`.

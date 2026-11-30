@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import { clearAuthCookie } from '@/lib/auth-cookie';
 import {
   Box,
   Drawer,
@@ -75,6 +76,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     dispatch(clearUser());
     localStorage.removeItem('qe_token');
     localStorage.removeItem('qe_user');
+    clearAuthCookie();
     router.push('/login');
   };
 

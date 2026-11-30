@@ -16,6 +16,7 @@ import { CheckCircle, ReportProblem, Block, RateReview, ArrowBack } from '@mui/i
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
 import InterviewTable from '@/components/fieldwork/InterviewTable';
+import { checkLabel } from '@/components/fieldwork/flagText';
 import type { MapPoint } from '@/components/fieldwork/InterviewMap';
 import { useBatch, useReport, useInterviewers, useInterviews } from '@/lib/hooks/useFieldwork';
 import { DEFAULT_GPS_BBOX, type GpsBbox, type QcStatus } from '@/types/fieldwork';
@@ -87,7 +88,9 @@ export default function BatchDashboardPage() {
   }
 
   const r = report.data;
-  const byCheck = Object.entries(r.by_check).map(([check, count]) => ({ check, count }));
+  const byCheck = Object.entries(r.by_check)
+    .map(([check, count]) => ({ check: checkLabel(check), count }))
+    .sort((a, b) => b.count - a.count);
   const ranked = [...(interviewers.data ?? [])].sort(
     (a, b) => (b.anomaly_score ?? 0) - (a.anomaly_score ?? 0));
 
@@ -125,7 +128,7 @@ export default function BatchDashboardPage() {
               <XAxis dataKey="check" angle={-35} textAnchor="end" interval={0} height={70} tick={{ fontSize: 11 }} />
               <YAxis allowDecimals={false} />
               <ReTooltip />
-              <Bar dataKey="count" fill="#0066FF" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" fill="#0066FF" radius={[4, 4, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent></Card>
@@ -135,12 +138,12 @@ export default function BatchDashboardPage() {
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={r.trend} margin={{ left: -10 }}>
               <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="time" tick={{ fontSize: 11 }} />
+              <XAxis dataKey="time" tick={{ fontSize: 11 }} tickFormatter={(t: string) => String(t).slice(11, 16) || String(t)} />
               <YAxis allowDecimals={false} />
               <ReTooltip />
               <Legend />
-              <Line type="monotone" dataKey="approved" stroke="#10B981" strokeWidth={2} />
-              <Line type="monotone" dataKey="rejected" stroke="#EF4444" strokeWidth={2} />
+              <Line type="monotone" dataKey="approved" stroke="#10B981" strokeWidth={2} isAnimationActive={false} />
+              <Line type="monotone" dataKey="rejected" stroke="#EF4444" strokeWidth={2} isAnimationActive={false} />
             </LineChart>
           </ResponsiveContainer>
         </CardContent></Card>

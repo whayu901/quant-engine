@@ -1,4 +1,5 @@
 import axios, { AxiosInstance, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
+import { setAuthCookie, clearAuthCookie } from './auth-cookie';
 
 class ApiClient {
   private client: AxiosInstance;
@@ -93,6 +94,7 @@ class ApiClient {
 
               // Update tokens in localStorage
               localStorage.setItem('qe_token', accessToken);
+              setAuthCookie(accessToken);
               if (newRefreshToken) {
                 localStorage.setItem('qe_refresh_token', newRefreshToken);
               }
@@ -134,6 +136,7 @@ class ApiClient {
       localStorage.removeItem('qe_token');
       localStorage.removeItem('qe_refresh_token');
       localStorage.removeItem('qe_user');
+      clearAuthCookie();
       window.location.href = '/login';
     }
   }

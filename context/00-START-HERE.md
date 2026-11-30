@@ -9,13 +9,16 @@ The project's single source of truth. Claude Code reads it every session; you ed
 - [[goals]] — north star + non-goals + Direction A
 - [[strategy-vs-coloop]] — how we actually win
 - [[build-status]] — what's built vs not (don't redo settled work)
+- [[roadmap-indonesia]] — **current plan**: Indonesia-first, CoLoop gap matrix, architecture target, phases
 
 ## Reference
 - [[architecture]] — stack + modules
 - [[agent-catalog]] — the research agents + their status
 - [[glossary]] — Kadence / market-research terms
+- [[demo-runbook]] — Kadence demo 2026-12-07: setup, 10-min flow, Q&A
 
 ## Decisions (newest first)
+- [[2026-11-30-direction-B-indonesia-coloop-complete]]
 - [[2026-06-30-direction-A-parity-as-tablestakes]]
 - [[2026-06-22-quant-first-and-fieldwork-wedge]]
 
