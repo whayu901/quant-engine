@@ -2,8 +2,8 @@
 
 > Claude Code loads this file every session. Read it first, then re-anchor before acting.
 
-**What this is:** a Southeast-Asia-first AI platform for market-research operations, built to
-win **Kadence International** as a client by doing what CoLoop.ai can't.
+**What this is:** an Indonesia-first (then SEA) AI platform for market-research operations, built
+to win **Kadence International**: CoLoop-complete qual research + a Fieldwork QC layer CoLoop lacks.
 
 ## Session-start protocol (every time)
 1. Read `context/00-START-HERE.md`, `context/goals.md`, `context/roadmap-indonesia.md`,
@@ -12,10 +12,11 @@ win **Kadence International** as a client by doing what CoLoop.ai can't.
 3. If a request conflicts with `goals.md` or its non-goals, flag it and ask. Do not silently drift.
 
 ## Source of truth — read this twice
-`context/` is the **single source of truth**. The 40+ `*.md` files at the repo root are
-**historical / working notes** — do NOT treat them as current strategy. If anything conflicts
-with `context/goals.md` or `context/strategy-vs-coloop.md`, **the vault wins.** (One old doc
-literally says the goal is to "compete with coloop.ai" on qual — that is the superseded strategy.)
+`context/` is the **single source of truth**. Developer docs are deliberately few:
+`README.md` (setup + repo map) and the `context/` vault (goals, roadmap, architecture, build status,
+module notes, decisions). The old pile of root `*.md` reports was deleted on 2026-11-30 (still in
+git history). **Don't add new top-level docs**: update a vault note, or add one and link it from
+`context/00-START-HERE.md`. If anything conflicts with `context/goals.md`, **the vault wins.**
 
 ## The rule that prevents drift (Direction B — 2026-11-30, supersedes A)
 Kadence's buyer judged us against CoLoop and found us incomplete. Current direction:
@@ -36,4 +37,5 @@ Plan + gap matrix: `context/roadmap-indonesia.md`.
 
 ## Stack (summary; see `context/architecture.md` and `context/build-status.md`)
 FastAPI + Postgres/SQLite + Alembic + Celery + Redis (multi-tenant, JWT/RBAC, usage metering) ·
-React + Vite frontend · pgvector RAG · pluggable ASR + S3/MinIO · n8n (demo conductor only).
+Next.js + MUI + React Query frontend · pgvector RAG · pluggable ASR + S3/MinIO · n8n (demo only).
+Backend tests: `cd backend && python -m pytest` (keep it green).

@@ -5,13 +5,13 @@ tags: [reference, agents]
 
 AI agents mapped to the research value chain. Status: [built] · [WEDGE] (build next) · [future].
 Each agent should load a domain **Skill** derived from the real Kadence role it emulates
-(see the `kadence-agent-skills/` set).
+(the `kadence-agent-skills/` set — kept outside this repo).
 
 ## Phase 1 — Setup / design
 - Proposal / RFP drafter [future] · Questionnaire drafter [future] · Questionnaire scripter & checker [future] (QDT)
 
 ## Phase 2 — Fieldwork
-- [WEDGE] **Fieldwork QC / Verifier** — verify collection integrity at scale. _Not built._
+- [built] **Fieldwork QC / Verifier** — verify collection integrity at scale. See [[fieldwork-qc]].
 - Fieldwork monitor [future]
 
 ## Phase 3 — Analysis
@@ -24,4 +24,5 @@ Each agent should load a domain **Skill** derived from the real Kadence role it 
 ## Phase 5 — Closeout / flywheel
 - Archive -> KB/RAG that feeds the next pitch [future]
 
-> The qual pipeline is built as **proof**, not because it's the moat. The moat is the [WEDGE].
+> Under Direction B ([[goals]]) the qual pipeline must become CoLoop-complete; Fieldwork QC stays the
+> differentiator. Status of each piece: [[build-status]].

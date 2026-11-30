@@ -3,14 +3,17 @@ tags: [anchor, strategy, competitor]
 ---
 # Strategy vs CoLoop.ai
 
-## Current state (cloned repo, 2026-06-30)
-The repo has **already built a CoLoop-parity qual platform** (analysis_grid, concept_testing,
-content_analysis, open_ends, rag/chat, clips, live_recorder, integrations — Phase 0-7). The
-**Fieldwork QC wedge does not exist in code** (grep: nothing). So today it's a strong but **me-too**
-platform with no moat. **Direction A** corrects this: parity = table-stakes; build the moat next.
+## Current state (2026-11-30)
+- **Fieldwork QC** (the moat) is built end-to-end — see [[fieldwork-qc]].
+- The **qual platform** modules exist in the backend but mostly run on mocks, some weren't mounted,
+  and there is little qual UI. Kadence's buyer called it "not as complete as CoLoop".
+- So **Direction B** (2026-11-30): Indonesia first, make the qual side CoLoop-complete for real,
+  keep QC as the differentiator. Feature-by-feature gap: [[roadmap-indonesia]].
 
-## What CoLoop already owns (do not fight here now)
-YC-backed, international, qual-native: transcription (40+ langs), analysis grids, RAG repository,
+The sections below are the original competitive analysis (2026-06); still valid for positioning.
+
+## What CoLoop owns
+YC-backed, international, qual-native: transcription (100+ langs), analysis grids, RAG repository,
 open-end coding, concept testing, clips, evidence/citations, toplines, reusable "Skills",
 SOC2/GDPR/residency + integrations. **We will not out-CoLoop CoLoop on analysis** — and we don't
 need to, because we already have a parity base.

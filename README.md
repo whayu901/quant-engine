@@ -1,130 +1,106 @@
-# Qual Engine — Backend (Drop 1)
+# Qual Engine
 
-Server-side qualitative-research analysis engine. Takes an FGD/IDI transcript and
-produces coded themes, source-traceable verbatims, an executive topline, and business
-implications — built as a multi-tenant SaaS from day one.
+AI platform for market-research operations, **Indonesia first**, built to win Kadence
+International. Two halves:
 
-> Drop 1 = backend + infrastructure. Drop 2 (React frontend) is next.
+- **Qual research platform**: upload or record interviews (Google Meet / Zoom), transcribe in
+  Bahasa Indonesia, then analyse with grids, evidence, chat, clips and reports. The goal is to match
+  CoLoop feature for feature.
+- **Fieldwork QC / Verifier**: checks that fieldwork data is real (speeders, curbstoning, GPS,
+  duplicate answers, impossible cadence). CoLoop doesn't have this; it's our differentiator.
 
-## Architecture
+> **Read next:** [`context/00-START-HERE.md`](context/00-START-HERE.md). The `context/` folder is
+> the project's single source of truth (goals, roadmap, architecture, decisions). It doubles as an
+> Obsidian vault.
 
-```
-React (Drop 2) ──HTTPS──> FastAPI ──> Postgres
-                             │
-                             ├─> Anthropic (Claude)   3-stage pipeline (server-side)
-                             └─> Celery + Redis        async analysis jobs
+---
 
-Auth: JWT  ·  Multi-tenant: every row scoped by org_id  ·  Usage metered per org/month
-```
+## Run it locally
 
-**Pipeline (runs in the worker):** transcript → ① code themes → ② extract verbatims
-(copied verbatim from the transcript, not invented) → ③ topline + implications.
+Requirements: Docker Desktop, Node 20+, Python 3.12 (only for running tests outside Docker).
 
-## What's included
-
-- **Auth & tenancy** — register (creates an org + admin), login (JWT), `/auth/me`. Every
-  query is scoped by `org_id`; cross-org access returns 404 (verified by smoke test).
-- **Roles** — `admin` / `researcher` / `viewer`, enforced per endpoint.
-- **Projects → Transcripts → Analyses** — full CRUD, `.txt` / `.docx` upload + paste.
-- **Async analysis** — Celery task; poll `GET /analyses/{id}` for `status` + results.
-- **Usage metering** — per-org monthly count + plan limit gate (HTTP 402 when exceeded).
-- **Audit-friendly** — verbatims stored with their quote + speaker, traceable to source.
-
-## Run it
-
-### Option A — Docker (Postgres + Redis + API + worker)
 ```bash
-cp .env.example .env          # then set ANTHROPIC_API_KEY and SECRET_KEY
-docker compose up --build
-# API at http://localhost:8000  ·  docs at http://localhost:8000/docs
+# 1. Backend stack: Postgres, Redis, MinIO, API, Celery worker
+cp .env.example .env            # set SECRET_KEY; add ANTHROPIC_API_KEY / DEEPGRAM_API_KEY for real AI
+docker compose up -d db redis minio backend worker
+curl localhost:8000/health      # -> "status":"healthy"   ·   API docs: http://localhost:8000/docs
+
+# 2. Frontend (run natively; the frontend Dockerfile is outdated)
+cd frontend && npm install
+npm run dev                     # http://localhost:3000   (production-like: npm run build && npm run start)
 ```
 
-### Option B — Local dev (SQLite, no broker)
-```bash
-cd backend
-pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-ant-...
-export CELERY_TASK_ALWAYS_EAGER=true   # run jobs inline, no Redis needed
-export DATABASE_URL=sqlite:///./qualengine.db
-uvicorn app.main:app --reload
-```
+The backend container runs `alembic upgrade head` and `seed.py` on start. Demo login (local seed
+data only): **researcher@demo.com / research123**. The seeded "Jakarta Fieldwork QC — Demo" batch
+holds 52 interviews and 70 flags.
 
-### Smoke test (mocked LLM, no key needed)
-```bash
-cd backend && PYTHONPATH=. python tests/smoke.py
-```
-
-## API tour
-
-| Method | Path | Purpose |
+| Service | Host port | Notes |
 |---|---|---|
-| POST | `/auth/register` | create org + admin, returns JWT |
-| POST | `/auth/login` | get JWT |
-| GET  | `/auth/me` | current user |
-| POST | `/projects` | create project |
-| GET  | `/projects` | list org projects |
-| POST | `/projects/{id}/transcripts` | add transcript (JSON) |
-| POST | `/projects/{id}/transcripts/upload` | upload `.txt`/`.docx` |
-| POST | `/transcripts/{id}/analyses` | start analysis (async) |
-| GET  | `/analyses/{id}` | status + full results |
-| GET  | `/usage` | plan, month count, remaining |
+| Frontend (Next.js) | 3000 | `frontend/.env.local` → `NEXT_PUBLIC_API_URL=http://localhost:8000` |
+| API (FastAPI) | 8000 | `/docs` for Swagger |
+| Postgres | **5433** | 5432 is usually taken by a native Postgres on macOS |
+| Redis | 6379 | Celery broker |
+| MinIO | 9000 / 9001 | S3-compatible storage + console |
 
-Interactive docs: `http://localhost:8000/docs`.
+Without API keys the app uses a **mock LLM** and **mock transcription**. Everything works, but the
+AI output is canned. Set `ANTHROPIC_API_KEY` and `TRANSCRIPTION_PROVIDER=deepgram` +
+`DEEPGRAM_API_KEY` in `.env` for real output.
 
-## Stubbed / next (honest list)
+## Everyday commands
 
-- **Migrations** — boot uses `create_all`. Add **Alembic** before production.
-- **Billing** — plan tiers are metered but not wired to Stripe.
-- **Audio → transcription**, cross-FGD synthesis, SSO — roadmap.
-- **Verbatim highlighting** — frontend concern (Drop 2).
+```bash
+# Backend tests (SQLite, no services needed): 344 passed, 1 skipped
+cd backend && python -m pytest
+
+# Frontend type-check / lint
+cd frontend && npx tsc --noEmit && npm run lint
+
+# Database migrations (inside the backend container)
+docker compose exec backend alembic upgrade head
+docker compose exec backend alembic revision --autogenerate -m "describe change"
+
+# Logs
+docker compose logs -f backend worker
+```
+
+## Repository map
+
+```
+backend/                 FastAPI + SQLAlchemy + Alembic + Celery
+  app/modules/<domain>/  NEW layout (MVVM): router.py · service.py · repository.py · models.py · schemas.py
+  app/routers/           legacy routers, being migrated into app/modules/ one domain at a time
+  app/core/              domain exceptions + their HTTP mapping
+  app/tasks.py           Celery / background jobs
+  alembic/               migrations
+  tests/                 pytest suite (fixtures in tests/conftest.py)
+frontend/                Next.js (App Router) + MUI + React Query
+  app/**/page.tsx        routing only
+  views/<domain>/        <X>View.tsx (UI) + logic/use<X>.ts (state & handlers)
+  store/requests|queries HTTP calls · React Query hooks
+  components/            atoms · moleculs · layouts
+context/                 source of truth: goals, roadmap, architecture, decisions (Obsidian vault)
+n8n/                     optional demo workflow (see n8n/README.md)
+.claude/agents/          Claude Code sub-agent definitions
+```
+
+Code conventions (backend MVVM layers, frontend page/view/logic split, how errors work, which
+modules are still legacy) are in [`context/architecture.md`](context/architecture.md). Read it
+before adding a feature.
+
+## Where to find things
+
+| You want… | Read |
+|---|---|
+| Why this exists, what we're building next | [`context/goals.md`](context/goals.md), [`context/roadmap-indonesia.md`](context/roadmap-indonesia.md) |
+| What works today vs what's mocked | [`context/build-status.md`](context/build-status.md) |
+| How the code is organised | [`context/architecture.md`](context/architecture.md) |
+| The Fieldwork QC module in depth | [`context/fieldwork-qc.md`](context/fieldwork-qc.md) |
+| Why a past decision was made | [`context/decisions/`](context/decisions/) |
+| Market-research jargon (FGD, IDI, curbstoning…) | [`context/glossary.md`](context/glossary.md) |
+| Running the Kadence demo | [`context/demo-runbook.md`](context/demo-runbook.md) |
+| Live API reference | http://localhost:8000/docs |
 
 ## Security notes
-
-- Anthropic key lives **server-side** (env), never exposed to the browser.
-- Tenant isolation is enforced at query time via `org_id` — critical for client/NDA data.
-- Change `SECRET_KEY` and DB credentials for any real deployment; put the API behind TLS.
-
----
-
-## Frontend (Drop 2)
-
-React + Vite SPA in `frontend/`. Talks to the FastAPI API; JWT stored client-side.
-
-Pages: login/register · projects (with usage meter) · project detail (add/paste
-transcript, start analysis) · analysis results (status polling, **transcript
-highlighted per theme**, topline, verbatims, business implications).
-
-```bash
-cd frontend
-cp .env.example .env        # set VITE_API_URL (default http://localhost:8000)
-npm install && npm run dev   # http://localhost:5173
-```
-
-## n8n pipeline
-
-See `n8n/README.md` — importable workflow that runs the same 3-stage pipeline on the
-n8n canvas (demo / ecosystem use). The product hot path stays on FastAPI + Celery.
-
----
-
-## Phase 1 — Ingestion + Transcription (build log)
-
-Adds the front of the CoLoop blueprint on top of the existing backend:
-
-- **Media upload** — `POST /projects/{id}/media` (audio/video) → stored via a pluggable
-  storage layer (local dev / S3 / MinIO) → creates a Transcript with
-  `transcription_status=pending` → async transcription job.
-- **Transcription providers** (`app/transcription.py`, pluggable via `TRANSCRIPTION_PROVIDER`):
-  `mock` (offline dev/test), `deepgram`, `assemblyai`, `whisper_local` (faster-whisper).
-  Returns normalized `{language, text, segments[], duration}` with **speaker diarization**.
-- **Segments with timestamps** — stored as `TranscriptSegment` rows (speaker, start, end,
-  text). This is the foundation for clips/reels and timestamped evidence in later phases.
-- **Translation** — `TRANSLATE_TO_ENGLISH=true` (provider-side) or per-transcript language.
-- **Guard** — analysis is blocked until transcription completes and text exists.
-
-Flow: upload recording → poll `GET /transcripts/{id}` until `transcription_status=done`
-→ run analysis as before. Smoke test covers media→transcript→segments→analysis with the
-mock provider (no external keys needed).
-
-> `whisper_local` needs `pip install faster-whisper` (kept out of base requirements as
-> it's heavy). Real providers (Deepgram/AssemblyAI) need their key + outbound network.
+- API keys live server-side in `.env` (git-ignored) and are never sent to the browser.
+- Every tenant table carries `org_id`; services and repositories always filter by it.
+- Change `SECRET_KEY` and the DB/MinIO credentials for any shared or real deployment.
