@@ -243,6 +243,10 @@ class ConceptTest(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     created_by = Column(String(36), ForeignKey("users.id"))
 
+    # Qualitative concept study (app/modules/concepts): run state + stored results
+    qual_config = Column(JSON)    # status, progress, mode/model, transcript_ids, participants
+    qual_results = Column(JSON)   # cells, preferences, per-concept synthesis, overall
+
     # Relationships
     evaluations = relationship("ConceptEvaluation", back_populates="test", cascade="all, delete-orphan")
 

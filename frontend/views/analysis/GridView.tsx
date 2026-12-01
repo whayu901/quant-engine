@@ -5,7 +5,7 @@ import {
   DialogActions, DialogContent, DialogContentText, DialogTitle, LinearProgress, Link as MuiLink, Menu, MenuItem, ListItemIcon, Paper,
   Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, Typography,
 } from '@mui/material';
-import { ArrowDropDown, DeleteOutline, Description, Download, Edit, FormatQuote, Refresh, Slideshow } from '@mui/icons-material';
+import { ArrowDropDown, DeleteOutline, Description, Download, Edit, FormatQuote, Refresh, Slideshow, VisibilityOff } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { GeminiDataWarning } from '@/components/moleculs/ai/AiModeChip';
 import { EvidenceDrawer } from '@/components/moleculs/analysis/EvidenceDrawer';
@@ -47,8 +47,14 @@ export function GridView() {
                 <MenuItem onClick={() => vm.exportAs('docx')}>
                   <ListItemIcon><Description fontSize="small" /></ListItemIcon>Word (.docx)
                 </MenuItem>
+                <MenuItem onClick={() => vm.exportAs('docx', true)}>
+                  <ListItemIcon><VisibilityOff fontSize="small" /></ListItemIcon>Word — masked (UU PDP)
+                </MenuItem>
                 <MenuItem onClick={() => vm.exportAs('pptx')}>
                   <ListItemIcon><Slideshow fontSize="small" /></ListItemIcon>PowerPoint (.pptx)
+                </MenuItem>
+                <MenuItem onClick={() => vm.exportAs('pptx', true)}>
+                  <ListItemIcon><VisibilityOff fontSize="small" /></ListItemIcon>PowerPoint — masked (UU PDP)
                 </MenuItem>
               </Menu>
             </>

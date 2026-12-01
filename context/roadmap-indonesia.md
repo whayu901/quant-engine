@@ -150,9 +150,10 @@ Sliced so each step is usable on its own:
 | **2b · Clips & highlight reels** | `clips` module: clip from transcript turns or an evidence quote (text-only "quote clips" for transcripts without media), ffmpeg cut on demand + cached, Clips tab, reels (order, preview in browser, render to MP4 with title/quote cards). | ✅ 2026-12-01 (render verified in Docker with a quote clip; video clips tested with ffmpeg fixtures) |
 | **2c · PII masking (UU PDP)** | Deterministic detectors (name/honorific, phone, email, NIK, NPWP, card, bank account, address, plate, DOB, project terms) → consistent placeholders. Masked transcript view + PII summary; **masked before any AI call** (`MASK_PII_FOR_AI`, default on) while UI quotes stay verbatim. | ✅ 2026-12-01 |
 | **2d · Translation ID↔EN** | Batch translation through the active LLM provider, aligned by turn; Original / Masked / English toggle in the transcript viewer. | ✅ 2026-12-01 (verified live with Gemini) |
-| 2e · Concept testing UI | Backend exists (mock LLM); UI still missing. | ⏳ next |
+| **2e · Concept testing (qual)** | `concepts` module reusing `concept_tests`: concepts + aliases + dimensions over chosen interviews → per participant × concept reaction (summary, sentiment, likes/dislikes, inferred 1–5 ratings) with verbatim turn citations; synthesis per concept + preferred concept + who-preferred-what. Percentages/averages computed in code. Concepts tab + results page (banner, scorecards, matrix, evidence drawer). | ✅ 2026-12-01 (verified live with Gemini on the demo FGD) |
+| **2f · Masked deliverables** | Word/PowerPoint exports and reel renders can mask PII (UU PDP) with the same placeholders as the Masked transcript view; audio itself is not bleeped (UI says so). | ✅ 2026-12-01 |
 
-Follow-ups noticed: reels and exports show unmasked text (add a "mask PII" option for client deliverables); the seeded demo interview's recording file doesn't exist (player shows 404).
+Follow-ups noticed: the seeded demo interview's recording file doesn't exist (player shows 404); spoken names in reel audio are not bleeped.
 
 ## Phases
 

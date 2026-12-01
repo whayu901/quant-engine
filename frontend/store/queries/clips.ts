@@ -107,7 +107,7 @@ export function useReelActions(projectId: string, reelId?: string) {
       onSuccess: (reel) => { qc.setQueryData(clipKeys.reel(reel.id), reel); refreshLists(); },
     }),
     render: useMutation({
-      mutationFn: () => clipsRequests.render(reelId!),
+      mutationFn: (maskPii: boolean = false) => clipsRequests.render(reelId!, maskPii),
       onSuccess: (reel) => { qc.setQueryData(clipKeys.reel(reel.id), reel); refreshLists(); },
     }),
     remove: useMutation({

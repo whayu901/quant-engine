@@ -557,3 +557,23 @@ def translate_transcript(translation_id: str):
         run_translation(db, translation_id)
     finally:
         db.close()
+
+
+@celery_app.task(name="run_concept_test")
+def run_concept_test(study_id: str):
+    """Phase 2e: qualitative concept test (participant x concept reactions + synthesis).
+    LLM from LLM_PROVIDER when its key is set, else the extractive analyst. Errors are stored on the study."""
+    from .config import settings
+    from .models_phase4 import ConceptTest
+    from .modules.concepts.engine import analyst_for
+    from .modules.concepts.repository import ConceptRepository
+    from .modules.concepts.runner import run_study
+
+    db = SessionLocal()
+    try:
+        study = db.get(ConceptTest, study_id)
+        if not study:
+            return
+        run_study(ConceptRepository(db, study.org_id), study_id, analyst_for(settings))
+    finally:
+        db.close()

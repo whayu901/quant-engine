@@ -7,11 +7,13 @@ import {
   useAddInterview, useDeleteTranscript, useRetryTranscription, useTranscripts,
 } from '@/store/queries/transcripts';
 import { useCreateGrid, useGrids } from '@/store/queries/analysis';
+import { useConceptTests, useCreateConceptTest } from '@/store/queries/concepts';
 import type { AddInterviewInput } from '@/components/moleculs/transcripts/AddInterviewDialog';
 import type { GridFormValues } from '@/components/moleculs/analysis/GridFormDialog';
+import type { ConceptFormValues } from '@/components/moleculs/concepts/ConceptFormDialog';
 import { isTranscribing, type Transcript } from '@/types/transcripts';
 
-export type ProjectTab = 'interviews' | 'analysis' | 'clips';
+export type ProjectTab = 'interviews' | 'analysis' | 'concepts' | 'clips';
 
 /** All state + handlers for one project: interviews (add/list) and analysis grids. */
 export function useProjectDetail() {
@@ -19,13 +21,16 @@ export function useProjectDetail() {
   const projectId = String(useParams().projectId);
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const tab: ProjectTab = tabParam === 'analysis' || tabParam === 'clips' ? tabParam : 'interviews';
+  const tab: ProjectTab = tabParam === 'analysis' || tabParam === 'concepts' || tabParam === 'clips' ? tabParam : 'interviews';
 
   const project = useProject(projectId);
   const transcripts = useTranscripts(projectId);
   const grids = useGrids(projectId);
   const createGrid = useCreateGrid(projectId);
   const [gridDialogOpen, setGridDialogOpen] = useState(false);
+  const conceptTests = useConceptTests(projectId);
+  const createConcept = useCreateConceptTest(projectId);
+  const [conceptDialogOpen, setConceptDialogOpen] = useState(false);
   const add = useAddInterview(projectId);
   const retry = useRetryTranscription(projectId);
   const remove = useDeleteTranscript(projectId);
@@ -57,6 +62,12 @@ export function useProjectDetail() {
       { onSuccess: (g) => { setGridDialogOpen(false); router.push(`/projects/${projectId}/grids/${g.id}`); } },
     );
 
+  const submitConcept = (v: ConceptFormValues) =>
+    createConcept.mutate(
+      { name: v.name, concepts: v.concepts, dimensions: v.dimensions, transcript_ids: v.transcriptIds },
+      { onSuccess: (t) => { setConceptDialogOpen(false); router.push(`/projects/${projectId}/concepts/${t.id}`); } },
+    );
+
   return {
     projectId,
     project: project.data,
@@ -77,6 +88,17 @@ export function useProjectDetail() {
       submit: submitGrid,
       busy: createGrid.isPending,
       error: (createGrid.error as Error | null)?.message ?? null,
+    },
+    conceptTests: conceptTests.data ?? [],
+    conceptsLoading: conceptTests.isLoading,
+    openConcept: (id: string) => router.push(`/projects/${projectId}/concepts/${id}`),
+    conceptDialog: {
+      open: conceptDialogOpen,
+      openDialog: () => { createConcept.reset(); setConceptDialogOpen(true); },
+      close: () => setConceptDialogOpen(false),
+      submit: submitConcept,
+      busy: createConcept.isPending,
+      error: (createConcept.error as Error | null)?.message ?? null,
     },
     transcripts: items,
     transcribingCount: items.filter(isTranscribing).length,

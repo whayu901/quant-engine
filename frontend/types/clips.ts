@@ -46,6 +46,7 @@ export interface ReelSummary {
   clip_count: number;
   duration_sec: number;
   download_ready: boolean;
+  mask_pii?: boolean;
   created_at: string;
   updated_at?: string | null;
 }

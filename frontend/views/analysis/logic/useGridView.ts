@@ -64,14 +64,15 @@ export function useGridView() {
 
   const [exportAnchor, setExportAnchor] = useState<HTMLElement | null>(null);
 
-  const exportAs = async (format: 'docx' | 'pptx') => {
+  /** `maskPii` = the client copy: names, phones, IDs replaced by the transcript Masked-view placeholders (UU PDP). */
+  const exportAs = async (format: 'docx' | 'pptx', maskPii = false) => {
     setExportAnchor(null);
     setExporting(true); setExportError(null);
     try {
-      const blob = format === 'pptx' ? await analysisRequests.reportPptx(gridId) : await analysisRequests.reportDocx(gridId);
+      const blob = format === 'pptx' ? await analysisRequests.reportPptx(gridId, maskPii) : await analysisRequests.reportDocx(gridId, maskPii);
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement('a'), {
-        href: url, download: `content-analysis-${(g?.name ?? 'analysis').replace(/[^\w.-]+/g, '_')}.${format}`,
+        href: url, download: `content-analysis-${(g?.name ?? 'analysis').replace(/[^\w.-]+/g, '_')}${maskPii ? '-masked' : ''}.${format}`,
       });
       a.click();
       URL.revokeObjectURL(url);

@@ -13,6 +13,7 @@ from datetime import datetime
 from ... import models
 from ...core.exceptions import BusinessRuleViolationException, ResourceNotFoundException
 from ...models_phase2 import AnalysisGrid
+from .masking import MASKED_NOTE, MASKED_SUFFIX, DeliverableMasker
 from .repository import AnalysisRepository
 from .schemas import (
     CellOut, CitationOut, CoverageOut, GridCreateIn, GridDetailOut, GridSummaryOut, GridUpdateIn,
@@ -195,21 +196,28 @@ class AnalysisService:
                          interviews=stats.get("interviews", 0), participants=stats.get("participants", 0),
                          questions=questions)
 
-    def report_docx(self, grid_id: str) -> tuple[bytes, str]:
-        """The content analysis as a Word document (Kadence delivers in Office formats)."""
+    def _masker(self, g: AnalysisGrid) -> DeliverableMasker:
+        return DeliverableMasker(self.repo.transcripts_by_id((g.config or {}).get("transcript_ids", [])).values())
+
+    def report_docx(self, grid_id: str, mask_pii: bool = False) -> tuple[bytes, str]:
+        """The content analysis as a Word document (Kadence delivers in Office formats).
+        `mask_pii` swaps in the transcript Masked-view placeholders (UU PDP) for the client copy."""
         from docx import Document
         from docx.shared import Pt, RGBColor
 
         rep = self.report(grid_id)
         if not rep.questions:
             raise BusinessRuleViolationException("report_not_ready", "Run the analysis first")
+        if mask_pii:
+            rep = self._masker(self._grid(grid_id)).report(rep)
 
         doc = Document()
         doc.add_heading(f"Content analysis — {rep.grid_name}", level=0)
         meta = doc.add_paragraph()
         meta.add_run(f"{rep.interviews} interviews · {rep.participants} participants · "
                      f"generated {(rep.generated_at or datetime.utcnow()):%d %b %Y}"
-                     + (" · extractive (no AI)" if rep.mode == "extractive" else "")).italic = True
+                     + (" · extractive (no AI)" if rep.mode == "extractive" else "")
+                     + (f" · {MASKED_NOTE}" if mask_pii else "")).italic = True
 
         def stamp(c: CitationOut) -> str:
             if c.start_sec is None:
@@ -232,12 +240,18 @@ class AnalysisService:
                     src.font.size = Pt(9)
                     src.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
 
+        if mask_pii:
+            doc.add_heading("Method note", level=1)
+            doc.add_paragraph(
+                f"{MASKED_NOTE}: names, phone numbers, ID numbers, emails and similar details are replaced by "
+                "placeholders; speakers are shown as Moderator / Participant n. Quotes are otherwise verbatim.")
+
         buf = io.BytesIO()
         doc.save(buf)
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", rep.grid_name).strip("_") or "analysis"
-        return buf.getvalue(), f"content-analysis-{safe}.docx"
+        return buf.getvalue(), f"content-analysis-{safe}{MASKED_SUFFIX if mask_pii else ''}.docx"
 
-    def report_pptx(self, grid_id: str) -> tuple[bytes, str]:
+    def report_pptx(self, grid_id: str, mask_pii: bool = False) -> tuple[bytes, str]:
         """The grid + content analysis as a 16:9 PowerPoint deck (Kadence delivers in PPT)."""
         from .pptx_export import build_deck
 
@@ -249,6 +263,10 @@ class AnalysisService:
         if not rep.questions:
             raise BusinessRuleViolationException("report_not_ready", "Run the analysis first")
         project = self.repo.get_project(g.project_id)
-        data = build_deck(self.get(grid_id), rep, project.name if project else "")
+        detail = self.get(grid_id)
+        if mask_pii:
+            masker = self._masker(g)
+            rep, detail = masker.report(rep), masker.grid(detail)
+        data = build_deck(detail, rep, project.name if project else "", masked=mask_pii)
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", rep.grid_name).strip("_") or "analysis"
-        return data, f"content-analysis-{safe}.pptx"
+        return data, f"content-analysis-{safe}{MASKED_SUFFIX if mask_pii else ''}.pptx"

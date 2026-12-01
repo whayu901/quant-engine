@@ -6,6 +6,12 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase 2e + 2f — 2026-12-01 (branch, 2 parallel agents, integrated + verified)
+
+- **2e Concept testing (qual)** — `app/modules/concepts/` (routes `/projects/{id}/concept-tests`, `/concept-tests/{id}[/run|/results]`; legacy quant routes under `/api/v1/quant` untouched). Verified live with Gemini on the demo FGD (preferred concept, sentiment %, ratings with n, matrix with quotes). Fix during integration: participant codes (p1, p2) no longer leak into synthesis prose.
+- **2f Masked deliverables** — `?mask_pii=true` on `report.docx` / `report.pptx`; reel render `{mask_pii: true}` (verified: NIK → `[NIK]`, speaker → "Participant 1" on the card).
+- Migrations `c6f6a7b8c9d0` + `c7a7b8c9d0e1` merged by `c8b8c9d0e1f2` (applied on Postgres). Tests: 574 passed.
+
 ## Phase 1b + 2a–2d — 2026-12-01 (branch, built by 4 parallel agents, integrated + verified)
 
 - **1b Meet/Zoom import** (`app/modules/integrations/`): OAuth connect per user, recordings list, import recording or transcript. Tested with fakes only (40 tests); live test needs Google/Zoom app credentials.

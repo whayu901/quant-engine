@@ -7,6 +7,7 @@ from sqlalchemy import (
     Column, String, Text, JSON, DateTime, Integer, Float,
     ForeignKey, Boolean, Index, UniqueConstraint
 )
+from sqlalchemy import false as sa_false
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -100,6 +101,9 @@ class Reel(Base):
     resolution = Column(String(32), default="1080p")  # 720p, 1080p, 4k
     aspect_ratio = Column(String(32), default="16:9")  # 16:9, 9:16, 1:1
     format = Column(String(32), default="mp4")  # mp4, webm, mov
+
+    # Mask personal data (UU PDP) in title/quote cards and captions when rendering
+    mask_pii = Column(Boolean, nullable=False, default=False, server_default=sa_false())
 
     # Generated reel
     reel_media_id = Column(String(36), ForeignKey("media_assets.id"))

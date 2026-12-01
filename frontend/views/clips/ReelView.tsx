@@ -2,7 +2,7 @@
 
 import {
   Alert, Autocomplete, Box, Breadcrumbs, Button, Chip, Dialog, DialogActions, DialogContent, DialogContentText,
-  DialogTitle, IconButton, LinearProgress, Link as MuiLink, Paper, Stack, TextField, Tooltip, Typography,
+  DialogTitle, FormControlLabel, IconButton, LinearProgress, Link as MuiLink, Paper, Stack, Switch, TextField, Tooltip, Typography,
 } from '@mui/material';
 import { ArrowDownward, ArrowUpward, Download, DeleteOutline, Movie, RemoveCircleOutline } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
@@ -94,6 +94,18 @@ export function ReelView() {
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
               One MP4 with a title card, and each clip captioned with its speaker and interview.
             </Typography>
+            {vm.canEdit && (
+              <Box sx={{ mb: 1.5 }}>
+                <FormControlLabel
+                  control={<Switch size="small" checked={vm.maskPii} disabled={vm.rendering || vm.renderBusy}
+                                   onChange={(e) => vm.setMaskPii(e.target.checked)} />}
+                  label={<Typography variant="body2">Mask personal data in cards and captions</Typography>} />
+                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', ml: 5.5 }}>
+                  Names, phone numbers and IDs on screen become placeholders (UU PDP). The audio is not changed:
+                  names spoken in the audio are not bleeped.
+                </Typography>
+              </Box>
+            )}
             {vm.rendering && (
               <Box sx={{ mb: 1.5 }}>
                 <LinearProgress />

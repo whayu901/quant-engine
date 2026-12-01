@@ -1,6 +1,6 @@
 """Analysis — View layer: analysis grids (1c) and content analysis reports (1d)."""
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from ... import models
@@ -70,14 +70,16 @@ def get_report(grid_id: str, svc: AnalysisService = Depends(reader_service)):
 
 
 @router.get("/grids/{grid_id}/report.docx")
-def download_report(grid_id: str, svc: AnalysisService = Depends(reader_service)):
-    data, filename = svc.report_docx(grid_id)
+def download_report(grid_id: str, mask_pii: bool = Query(False, description="Mask personal data (UU PDP)"),
+                    svc: AnalysisService = Depends(reader_service)):
+    data, filename = svc.report_docx(grid_id, mask_pii)
     return Response(content=data, media_type=DOCX,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
 @router.get("/grids/{grid_id}/report.pptx")
-def download_deck(grid_id: str, svc: AnalysisService = Depends(reader_service)):
-    data, filename = svc.report_pptx(grid_id)
+def download_deck(grid_id: str, mask_pii: bool = Query(False, description="Mask personal data (UU PDP)"),
+                  svc: AnalysisService = Depends(reader_service)):
+    data, filename = svc.report_pptx(grid_id, mask_pii)
     return Response(content=data, media_type=PPTX,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})

@@ -26,6 +26,7 @@ from .schemas import (
     ClipCreateIn, ClipOut, ClipUpdateIn, ReelCreateIn, ReelDetailOut, ReelItemOut, ReelSummaryOut,
     ReelUpdateIn,
 )
+from ..analysis.masking import MASKED_SUFFIX
 
 PAD_SEC = 0.5
 MAX_CLIP_SEC = 600
@@ -269,6 +270,7 @@ class ClipService:
                     error=r.error_message, clip_count=len(clips),
                     duration_sec=round(sum(c.duration or 0 for c in clips), 2),
                     download_ready=r.status == "ready" and bool(r.reel_media_id),
+                    mask_pii=bool(r.mask_pii),
                     created_at=r.created_at, updated_at=r.updated_at)
 
     def _reel_detail(self, r: Reel) -> ReelDetailOut:
@@ -336,13 +338,14 @@ class ClipService:
     def _stale(r: Reel) -> bool:
         return bool(r.updated_at and datetime.utcnow() - r.updated_at > STALE_RENDER)
 
-    def render(self, reel_id: str) -> ReelDetailOut:
+    def render(self, reel_id: str, mask_pii: bool = False) -> ReelDetailOut:
         r = self._reel(reel_id)
         if not r.items:
             raise BusinessRuleViolationException("reel_empty", "Add at least one clip before rendering")
         if r.status == "processing" and not self._stale(r):
             raise InvalidStateException("Reel", "processing", "render")
         r.status, r.error_message, r.reel_media_id = "processing", None, None
+        r.mask_pii = bool(mask_pii)
         r.updated_at = datetime.utcnow()
         self.repo.commit()
         _tasks().render_reel.delay(r.id)
@@ -357,4 +360,4 @@ class ClipService:
         path = storage.local_path(asset.storage_key)
         if not os.path.exists(path):
             raise ResourceNotFoundException("Rendered reel", reel_id)
-        return MediaFile(path=path, content_type="video/mp4", filename=_safe_filename(r.name, "mp4"))
+        return MediaFile(path=path, content_type="video/mp4", filename=_safe_filename(r.name + (MASKED_SUFFIX if r.mask_pii else ""), "mp4"))

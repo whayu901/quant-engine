@@ -49,8 +49,8 @@ export const clipsRequests = {
     return apiClient.delete<{ deleted: string }>(`/reels/${reelId}`);
   },
 
-  render(reelId: string) {
-    return apiClient.post<ReelDetail>(`/reels/${reelId}/render`);
+  render(reelId: string, maskPii = false) {
+    return apiClient.post<ReelDetail>(`/reels/${reelId}/render`, { mask_pii: maskPii });
   },
 
   downloadBlob(reelId: string) {

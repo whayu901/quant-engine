@@ -71,6 +71,10 @@ class ReelUpdateIn(BaseModel):
     clip_ids: Optional[list[str]] = Field(None, max_length=100)   # full ordered list (reorder/add/remove)
 
 
+class ReelRenderIn(BaseModel):
+    mask_pii: bool = False            # cards + captions use the transcript Masked-view placeholders
+
+
 class ReelItemOut(BaseModel):
     position: int
     clip: ClipOut
@@ -85,6 +89,7 @@ class ReelSummaryOut(BaseModel):
     clip_count: int
     duration_sec: float               # sum of the clips (rendered file adds a short title card)
     download_ready: bool
+    mask_pii: bool = False            # the last render choice (the audio itself is never masked)
     created_at: datetime
     updated_at: Optional[datetime] = None
 

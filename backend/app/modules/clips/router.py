@@ -11,7 +11,8 @@ from ...database import get_db
 from ...deps import get_current_user, require_role
 from .repository import ClipRepository
 from .schemas import (
-    ClipCreateIn, ClipOut, ClipUpdateIn, ReelCreateIn, ReelDetailOut, ReelSummaryOut, ReelUpdateIn,
+    ClipCreateIn, ClipOut, ClipUpdateIn, ReelCreateIn, ReelDetailOut, ReelRenderIn, ReelSummaryOut,
+    ReelUpdateIn,
 )
 from .service import ClipService
 
@@ -98,9 +99,10 @@ def delete_reel(reel_id: str, svc: ClipService = Depends(writer_service)):
 
 
 @router.post("/reels/{reel_id}/render", response_model=ReelDetailOut)
-def render_reel(reel_id: str, svc: ClipService = Depends(writer_service)):
-    """Queue the render (poll GET /reels/{id} until status is ready or failed)."""
-    return svc.render(reel_id)
+def render_reel(reel_id: str, body: Optional[ReelRenderIn] = None, svc: ClipService = Depends(writer_service)):
+    """Queue the render (poll GET /reels/{id} until status is ready or failed).
+    `mask_pii` masks names etc. in the cards and captions (UU PDP); the audio itself is not altered."""
+    return svc.render(reel_id, bool(body and body.mask_pii))
 
 
 @router.get("/reels/{reel_id}/download")

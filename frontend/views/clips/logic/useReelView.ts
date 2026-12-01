@@ -31,6 +31,10 @@ export function useReelView() {
   const [title, setTitle] = useState('');
   useEffect(() => { if (r) setTitle(r.title); }, [r?.title]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Mask personal data in cards + captions (UU PDP); starts from the last render's choice.
+  const [maskPii, setMaskPii] = useState(false);
+  useEffect(() => { if (r) setMaskPii(!!r.mask_pii); }, [r?.mask_pii]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -58,7 +62,8 @@ export function useReelView() {
     updateError: (actions.update.error as Error | null)?.message ?? null,
     // render + download
     rendering,
-    render: () => actions.render.mutate(),
+    maskPii, setMaskPii,
+    render: () => actions.render.mutate(maskPii),
     renderBusy: actions.render.isPending,
     renderError: (actions.render.error as Error | null)?.message ?? null,
     download: async () => {
@@ -66,7 +71,7 @@ export function useReelView() {
       setDownloading(true); setDownloadError(null);
       try {
         const blob = await clipsRequests.downloadBlob(r.id);
-        saveBlob(blob, `${r.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'reel'}.mp4`);
+        saveBlob(blob, `${r.title.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'reel'}${r.mask_pii ? '-masked' : ''}.mp4`);
       } catch (e) {
         setDownloadError((e as Error).message);
       } finally {

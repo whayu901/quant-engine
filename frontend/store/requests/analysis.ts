@@ -33,12 +33,12 @@ export const analysisRequests = {
   },
 
   /** .docx needs the bearer token, so it is fetched as a Blob and saved client-side. */
-  reportDocx(gridId: string) {
-    return apiClient.get<Blob>(`/grids/${gridId}/report.docx`, { responseType: 'blob' });
+  reportDocx(gridId: string, maskPii = false) {
+    return apiClient.get<Blob>(`/grids/${gridId}/report.docx`, { responseType: 'blob', params: maskPii ? { mask_pii: true } : undefined });
   },
 
   /** PowerPoint deck (grid + content analysis); fetched as a Blob like the .docx. */
-  reportPptx(gridId: string) {
-    return apiClient.get<Blob>(`/grids/${gridId}/report.pptx`, { responseType: 'blob' });
+  reportPptx(gridId: string, maskPii = false) {
+    return apiClient.get<Blob>(`/grids/${gridId}/report.pptx`, { responseType: 'blob', params: maskPii ? { mask_pii: true } : undefined });
   },
 };
