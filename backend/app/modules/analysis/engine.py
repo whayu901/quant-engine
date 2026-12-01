@@ -16,10 +16,11 @@ Two analysts implement the same interface:
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 from typing import Optional, Protocol
+
+from ...core.llm_providers import ClaudeJSON, JsonLLM, LLMError, SystemBlock, llm_for
 
 ANSWERED = "answered"
 NOT_DISCUSSED = "not_discussed"
@@ -302,40 +303,20 @@ _SYSTEM = (
 )
 
 
-class AnalystError(RuntimeError):
-    """The model could not produce a usable answer (refusal, truncation, bad JSON)."""
+# Kept as an alias: callers and tests catch AnalystError.
+AnalystError = LLMError
 
 
-class ClaudeAnalyst:
-    mode = "claude"
+class LLMAnalyst:
+    """Grid cells + synthesis from any JSON-capable LLM provider (see app/core/llm_providers)."""
 
-    def __init__(self, api_key: str, model: str, effort: str = "high", client=None):
-        import anthropic
-        self.model = model
-        self.effort = effort
-        self._client = client or anthropic.Anthropic(api_key=api_key)
+    def __init__(self, llm: JsonLLM):
+        self.llm = llm
+        self.mode = llm.mode
+        self.model = llm.model
 
     def _ask(self, prompt: str, schema: dict) -> dict:
-        # Beta endpoint for server-side refusal fallbacks; thinking is always on for this
-        # model family (omit `thinking`), depth is set with effort.
-        resp = self._client.beta.messages.create(
-            model=self.model,
-            max_tokens=16000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            system=_SYSTEM,
-            output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
-            messages=[{"role": "user", "content": prompt}],
-        )
-        if resp.stop_reason == "refusal":
-            raise AnalystError("The model declined to analyse this content.")
-        if resp.stop_reason == "max_tokens":
-            raise AnalystError("The analysis was cut off (too much output); try fewer questions.")
-        text = next((b.text for b in resp.content if b.type == "text"), "")
-        try:
-            return json.loads(text)
-        except json.JSONDecodeError as e:
-            raise AnalystError(f"Unreadable model output: {e}") from e
+        return self.llm.complete([SystemBlock(_SYSTEM)], [{"role": "user", "content": prompt}], schema).data
 
     @staticmethod
     def _questions_block(questions: list[Question]) -> str:
@@ -404,6 +385,14 @@ class ClaudeAnalyst:
         return out
 
 
-def analyst_for(api_key: str, model: str, effort: str) -> Analyst:
-    """Claude when a key is configured, otherwise the offline extractive analyst."""
-    return ClaudeAnalyst(api_key, model, effort) if api_key else ExtractiveAnalyst()
+class ClaudeAnalyst(LLMAnalyst):
+    """LLMAnalyst on Anthropic (kept for callers/tests that build it directly)."""
+
+    def __init__(self, api_key: str, model: str, effort: str = "high", client=None):
+        super().__init__(ClaudeJSON(api_key, model, effort, client=client))
+
+
+def analyst_for(settings) -> Analyst:
+    """The analyst for the configured LLM_PROVIDER, or the offline extractive one."""
+    llm = llm_for(settings, "analysis")
+    return LLMAnalyst(llm) if llm else ExtractiveAnalyst()

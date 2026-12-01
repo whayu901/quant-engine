@@ -10,12 +10,12 @@ Without an API key (or credits) `ExtractiveChat` answers with the most relevant 
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 from typing import Optional, Protocol
 
-from ..analysis.engine import AnalystError, Turn, keyword_tokens
+from ...core.llm_providers import ClaudeJSON, JsonLLM, SystemBlock, llm_for
+from ..analysis.engine import Turn, keyword_tokens
 
 # ~4 chars per token: keep the corpus well inside the context window.
 MAX_CORPUS_CHARS = 1_600_000
@@ -114,14 +114,13 @@ _SCHEMA = {
 }
 
 
-class ClaudeChat:
-    mode = "claude"
+class LLMChat:
+    """Chat answers from any JSON-capable provider (see app/core/llm_providers)."""
 
-    def __init__(self, api_key: str, model: str, effort: str = "medium", client=None):
-        import anthropic
-        self.model = model
-        self.effort = effort
-        self._client = client or anthropic.Anthropic(api_key=api_key)
+    def __init__(self, llm: JsonLLM):
+        self.llm = llm
+        self.mode = llm.mode
+        self.model = llm.model
 
     @staticmethod
     def corpus(turns: list[Turn], titles: dict[str, str], question: str) -> str:
@@ -142,32 +141,23 @@ class ClaudeChat:
             return ChatAnswer("This project has no ready interviews yet.", mode=self.mode)
         messages = [{"role": h.role, "content": h.content} for h in history[-HISTORY_MESSAGES:]]
         messages.append({"role": "user", "content": question})
-        resp = self._client.beta.messages.create(
-            model=self.model,
-            max_tokens=16000,
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
-            # Stable prefix (instructions + corpus) is cached; the conversation follows it.
-            system=[{"type": "text", "text": _SYSTEM},
-                    {"type": "text", "text": self.corpus(turns, titles, question),
-                     "cache_control": {"type": "ephemeral"}}],
-            output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": _SCHEMA}},
-            messages=messages,
-        )
-        if resp.stop_reason == "refusal":
-            raise AnalystError("The model declined to answer this question.")
-        if resp.stop_reason == "max_tokens":
-            raise AnalystError("The answer was cut off; try a narrower question.")
-        raw = next((b.text for b in resp.content if b.type == "text"), "")
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as e:
-            raise AnalystError(f"Unreadable model output: {e}") from e
-        text, cites = renumber(data.get("answer", ""), data.get("turn_ids", []), {t.key for t in turns})
-        usage = getattr(resp, "usage", None)
-        tokens = (getattr(usage, "input_tokens", 0) or 0) + (getattr(usage, "output_tokens", 0) or 0)
-        return ChatAnswer(text, cites, self.mode, tokens)
+        # Stable prefix (instructions + corpus) is marked cacheable; the conversation follows it.
+        reply = self.llm.complete(
+            [SystemBlock(_SYSTEM), SystemBlock(self.corpus(turns, titles, question), cache=True)],
+            messages, _SCHEMA)
+        text, cites = renumber(reply.data.get("answer", ""), reply.data.get("turn_ids", []),
+                               {t.key for t in turns})
+        return ChatAnswer(text, cites, self.mode, reply.tokens)
 
 
-def chatbot_for(api_key: str, model: str, effort: str) -> ChatBot:
-    return ClaudeChat(api_key, model, effort) if api_key else ExtractiveChat()
+class ClaudeChat(LLMChat):
+    """LLMChat on Anthropic (kept for callers/tests that build it directly)."""
+
+    def __init__(self, api_key: str, model: str, effort: str = "medium", client=None):
+        super().__init__(ClaudeJSON(api_key, model, effort, client=client))
+
+
+def chatbot_for(settings) -> ChatBot:
+    """The chat bot for the configured LLM_PROVIDER, or the offline extractive one."""
+    llm = llm_for(settings, "chat")
+    return LLMChat(llm) if llm else ExtractiveChat()

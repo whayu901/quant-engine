@@ -2,7 +2,7 @@
 
 export type GridStatus = 'pending' | 'running' | 'done' | 'error';
 export type CellStatus = 'answered' | 'not_discussed';
-export type AnalysisMode = 'claude' | 'extractive';
+export type AnalysisMode = 'claude' | 'gemini' | 'extractive';
 
 export interface GridSummary {
   id: string;

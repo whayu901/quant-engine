@@ -11,6 +11,7 @@ python-jose[cryptography]
 python-multipart
 slowapi==0.1.*          # Rate limiting (used in main.py, auth.py, analysis.py)
 anthropic
+google-genai            # Gemini (LLM_PROVIDER=gemini)
 celery==5.*
 redis
 psycopg2-binary

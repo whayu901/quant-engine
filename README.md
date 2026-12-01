@@ -21,7 +21,7 @@ Requirements: Docker Desktop, Node 20+, Python 3.12 (only for running tests outs
 
 ```bash
 # 1. Backend stack: Postgres, Redis, MinIO, API, Celery worker
-cp .env.example .env            # set SECRET_KEY; add ANTHROPIC_API_KEY / DEEPGRAM_API_KEY for real AI
+cp .env.example .env            # set SECRET_KEY; LLM_PROVIDER + GEMINI_API_KEY or ANTHROPIC_API_KEY, DEEPGRAM_API_KEY for real AI
 docker compose up -d db redis minio backend worker
 curl localhost:8000/health      # -> "status":"healthy"   ·   API docs: http://localhost:8000/docs
 

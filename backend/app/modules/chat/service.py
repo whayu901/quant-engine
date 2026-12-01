@@ -44,7 +44,7 @@ class ChatService:
 
     @staticmethod
     def _bot() -> engine.ChatBot:
-        return engine.chatbot_for(settings.anthropic_api_key, settings.chat_model, settings.chat_effort)
+        return engine.chatbot_for(settings)
 
     # --- sessions -----------------------------------------------------------------
 
@@ -99,7 +99,7 @@ class ChatService:
         try:
             reply = self._bot().answer(question, history, turns, titles)
         except Exception as exc:  # noqa: BLE001 — surfaced as a readable 502, nothing saved
-            raise ExternalServiceException("anthropic", _friendly_error(exc)) from exc
+            raise ExternalServiceException(settings.llm_provider, _friendly_error(exc)) from exc
 
         self.repo.add(ChatMessage(session_id=s.id, role="user", content=question))
         self.repo.add(ChatMessage(session_id=s.id, role="assistant", content=reply.text,

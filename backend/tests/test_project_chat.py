@@ -1,6 +1,7 @@
 """Project chat (app/modules/chat): cited answers over a project's interviews."""
 
 import json
+import re
 
 import pytest
 
@@ -85,6 +86,7 @@ def test_claude_chat_request_and_citation_validation():
 def extractive(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
 
 
 def _paste(client, headers, project_id):
@@ -147,6 +149,32 @@ class TestChatApi:
         r = client.post(f"/chats/{cid}/messages", headers=researcher_headers, json={"content": "harga?"})
         assert r.status_code == 502 and "declined" in r.json()["detail"]
         assert client.get(f"/chats/{cid}", headers=researcher_headers).json()["messages"] == []
+
+    def test_gemini_answer_through_api(self, client, researcher_headers, test_project, monkeypatch):
+        from types import SimpleNamespace
+
+        from app.core.llm_providers import GeminiJSON
+        from app.modules.chat import engine
+
+        class FakeGenai:
+            def __init__(self):
+                self.models = self
+
+            def generate_content(self, **kw):
+                tid = re.search(r"\[([0-9a-f]+:\d+)\]", kw["config"].system_instruction).group(1)   # first turn in corpus
+                return SimpleNamespace(
+                    prompt_feedback=None, candidates=[SimpleNamespace(finish_reason="STOP")],
+                    text=json.dumps({"answer": "Harga terasa naik [1].", "turn_ids": [tid]}),
+                    usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=3))
+
+        monkeypatch.setattr(engine, "chatbot_for",
+                            lambda *a: engine.LLMChat(GeminiJSON("g", "gemini-2.5-flash", client=FakeGenai())))
+        _paste(client, researcher_headers, test_project.id)
+        cid = _chat(client, researcher_headers, test_project.id)
+        r = client.post(f"/chats/{cid}/messages", headers=researcher_headers, json={"content": "harga?"})
+        assert r.status_code == 200, r.text
+        body = r.json()
+        assert body["mode"] == "gemini" and len(body["messages"][1]["citations"]) == 1
 
     def test_delete(self, client, researcher_headers, test_project, extractive):
         cid = _chat(client, researcher_headers, test_project.id)

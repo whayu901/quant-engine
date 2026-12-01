@@ -1,12 +1,13 @@
 'use client';
 
 import {
-  Alert, Box, Breadcrumbs, Button, Chip, CircularProgress, IconButton, Link as MuiLink, List, ListItemButton,
-  ListItemText, Paper, Stack, TextField, Tooltip, Typography,
+  Alert, Box, Breadcrumbs, Button, CircularProgress, IconButton, Link as MuiLink, List, ListItemButton,
+  ListItemText, Paper, Stack, TextField, Typography,
 } from '@mui/material';
-import { Add, AutoAwesome, DeleteOutline, Send, TextSnippet } from '@mui/icons-material';
+import { Add, DeleteOutline, Send } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { EvidenceDrawer } from '@/components/moleculs/analysis/EvidenceDrawer';
+import { AiModeChip, GeminiDataWarning } from '@/components/moleculs/ai/AiModeChip';
 import { MessageBubble } from '@/components/moleculs/chat/MessageBubble';
 import { STARTER_QUESTIONS, useChatView } from './logic/useChatView';
 
@@ -26,15 +27,11 @@ export function ChatView() {
 
       <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 2, flexWrap: 'wrap', rowGap: 1 }}>
         <Typography variant="h4" sx={{ fontWeight: 700 }}>Chat with your interviews</Typography>
-        {vm.chat?.mode === 'claude' && <Chip size="small" variant="outlined" icon={<AutoAwesome />} label="AI" />}
-        {vm.chat?.mode === 'extractive' && (
-          <Tooltip title="No AI available: answers list the most relevant passages instead">
-            <Chip size="small" variant="outlined" icon={<TextSnippet />} label="Extractive" />
-          </Tooltip>
-        )}
+        <AiModeChip mode={vm.chat?.mode} />
       </Stack>
+      <GeminiDataWarning mode={vm.chat?.mode} />
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '260px 1fr' }, gap: 3, alignItems: 'start' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '260px minmax(0, 1fr)' }, gap: 3, alignItems: 'start' }}>
         {/* Sessions */}
         <Paper variant="outlined" sx={{ p: 1 }}>
           <Button fullWidth startIcon={<Add />} onClick={vm.newChat} sx={{ justifyContent: 'flex-start', mb: 0.5 }}>

@@ -10,10 +10,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
+from ...core.llm_providers import friendly_llm_error
 from ...models_phase2 import AnalysisGrid, ContentAnalysisReport, GridCell
 from ..transcripts.dialogue import guess_role
 from .engine import (
-    ANSWERED, Analyst, AnalystError, InterviewDoc, Question, Turn, participants_of,
+    ANSWERED, Analyst, InterviewDoc, Question, Turn, participants_of,
 )
 from .repository import AnalysisRepository
 
@@ -38,33 +39,8 @@ def build_docs(transcripts) -> list[InterviewDoc]:
     return docs
 
 
-def _friendly_error(exc: Exception) -> str:
-    try:
-        import anthropic
-        if isinstance(exc, anthropic.AuthenticationError):
-            return "The Anthropic API key was rejected. Check ANTHROPIC_API_KEY in .env."
-        if isinstance(exc, anthropic.PermissionDeniedError):
-            return "The Anthropic API key has no access to the analysis model."
-        if isinstance(exc, anthropic.NotFoundError):
-            return "The analysis model was not found. Check ANALYSIS_MODEL in .env."
-        if isinstance(exc, anthropic.RateLimitError):
-            return "Rate limited by the Anthropic API. Try running the analysis again in a minute."
-        if isinstance(exc, anthropic.APIConnectionError):
-            return "Could not reach the Anthropic API (network)."
-        if isinstance(exc, anthropic.BadRequestError):
-            msg = getattr(exc, "message", "") or str(exc)
-            body = getattr(exc, "body", None)
-            if isinstance(body, dict):
-                msg = (body.get("error") or {}).get("message") or msg
-            if "credit balance" in msg.lower():
-                return ("The Anthropic account has no credits left. Add credits in the Anthropic "
-                        "Console (Plans & Billing), then run the analysis again.")
-            return f"The Anthropic API rejected the request: {msg[:300]}"
-    except ImportError:
-        pass
-    if isinstance(exc, AnalystError):
-        return str(exc)
-    return f"Analysis failed: {str(exc)[:500]}"
+# Provider-aware, readable error messages (Anthropic and Gemini).
+_friendly_error = friendly_llm_error
 
 
 def run_grid(repo: AnalysisRepository, grid_id: str, analyst: Analyst) -> None:

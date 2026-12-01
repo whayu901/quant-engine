@@ -18,25 +18,42 @@ committed or pushed, **revoke it** in the provider's console (deleting the commi
 
 ## AI keys (Phase 1, available now)
 
+One switch picks the LLM behind the analysis grid, content analysis and project chat:
+`LLM_PROVIDER=gemini | anthropic`. No key for the chosen provider → **extractive** (no-AI) mode,
+clearly labelled in the UI. Current plan (2026-12-01): **Gemini while we iterate**, then back to
+**Claude `claude-sonnet-5`** once the flows are right.
+
 ```bash
-# .env
+# .env — Gemini (testing)
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=...                     # aistudio.google.com → Get API key
+GEMINI_MODEL=gemini-2.5-flash
+
+# .env — Claude (target)
+LLM_PROVIDER=anthropic
 ANTHROPIC_API_KEY=sk-ant-api03-...     # console.anthropic.com → API Keys. Real API keys start with sk-ant-api03-
-ANALYSIS_MODEL=claude-opus-5-5         # analysis grid + content analysis
+ANALYSIS_MODEL=claude-sonnet-5         # analysis grid + content analysis
 ANALYSIS_EFFORT=high                   # low | medium | high | xhigh | max
-CHAT_MODEL=claude-opus-5-5             # project chat
+CHAT_MODEL=claude-sonnet-5             # project chat
 CHAT_EFFORT=medium                     # chat is interactive: lighter effort
+
+# Transcription
 TRANSCRIPTION_PROVIDER=deepgram
 DEEPGRAM_API_KEY=...                   # console.deepgram.com
 DEEPGRAM_MODEL=nova-2                  # supports Bahasa Indonesia
 DEFAULT_LANGUAGE=id
 ```
 
-The Anthropic account also needs **credits** (Console → Plans & Billing); a valid key on an
-empty account fails with "credit balance is too low", shown in the UI as "no credits left".
+**Gemini free tier = dummy data only.** On the free tier Google may use prompts and responses to
+improve its products, so never run real Kadence/client interviews through it; the UI shows a
+reminder whenever results come from Gemini. Free-tier rate limits are low: analysis retries a 429
+twice (15 s backoff), chat does not retry and shows "Gemini rate limit reached".
 
-Then `docker compose up -d --force-recreate backend worker` (they re-read `.env` on creation). Without
-`ANTHROPIC_API_KEY` the analysis runs in **extractive** mode (clearly labelled in the UI); a
-rejected key shows "The Anthropic API key was rejected" on the grid instead of results.
+The Anthropic account needs **credits** (Console → Plans & Billing); a valid key on an empty
+account fails with "credit balance is too low", shown in the UI as "no credits left".
+
+Then `docker compose up -d --force-recreate backend worker` (they re-read `.env` on creation). A
+rejected key shows "The Gemini/Anthropic API key was rejected" on the grid instead of results.
 
 ## Phase 1b — Google Meet (import recordings after the call)
 

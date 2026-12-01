@@ -20,7 +20,7 @@ export interface ChatMessage {
 }
 
 export interface ChatDetail extends ChatSession {
-  mode: 'claude' | 'extractive';
+  mode: 'claude' | 'gemini' | 'extractive';
   interviews: number;
   messages: ChatMessage[];
 }

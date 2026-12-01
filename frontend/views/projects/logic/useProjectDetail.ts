@@ -48,7 +48,7 @@ export function useProjectDetail() {
   };
 
   const items = transcripts.data ?? [];
-  const readyInterviews = items.filter((t) => t.transcription_status === 'done' || t.transcription_status === 'ready');
+  const readyInterviews = items.filter((t) => ['done', 'ready', 'completed'].includes(t.transcription_status));
 
   const submitGrid = (v: GridFormValues) =>
     createGrid.mutate(

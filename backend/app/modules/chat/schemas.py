@@ -36,6 +36,6 @@ class ChatMessageOut(BaseModel):
 
 
 class ChatDetailOut(ChatSessionOut):
-    mode: Literal["claude", "extractive"]  # what new answers will use
+    mode: Literal["claude", "gemini", "extractive"]  # what new answers will use
     interviews: int                        # ready interviews in the corpus
     messages: list[ChatMessageOut]

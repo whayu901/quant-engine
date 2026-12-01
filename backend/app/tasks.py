@@ -319,7 +319,8 @@ def transcribe_media(transcript_id: str):
 def run_analysis_grid(grid_id: str):
     """Phase 1c/1d: analyse a grid's interviews (cells + content analysis).
 
-    Uses Claude when ANTHROPIC_API_KEY is set, otherwise the offline extractive analyst.
+    Uses the LLM selected by LLM_PROVIDER (gemini | anthropic) when its key is set,
+    otherwise the offline extractive analyst.
     Failures are written to grid.config["error"] by the runner, never raised.
     """
     from .config import settings
@@ -333,7 +334,7 @@ def run_analysis_grid(grid_id: str):
         grid = db.get(AnalysisGrid, grid_id)
         if not grid:
             return
-        analyst = analyst_for(settings.anthropic_api_key, settings.analysis_model, settings.analysis_effort)
+        analyst = analyst_for(settings)
         run_grid(AnalysisRepository(db, grid.org_id), grid_id, analyst)
     finally:
         db.close()

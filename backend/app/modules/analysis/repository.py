@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from ... import models
 from ...models_phase2 import AnalysisGrid, ContentAnalysisReport, GridCell
 
-READY_STATUSES = ("ready", "done")
+READY_STATUSES = ("ready", "done", "completed")   # "completed": legacy ingestion + seed
 
 
 class AnalysisRepository:

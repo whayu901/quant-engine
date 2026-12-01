@@ -125,6 +125,7 @@ def _grid(client, headers, project_id, **extra):
 def extractive(monkeypatch):
     from app.config import settings
     monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
 
 
 class TestGridsApi:

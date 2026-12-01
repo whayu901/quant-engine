@@ -11,7 +11,7 @@ tags: [reference, architecture]
 - **DB:** Postgres (Docker, host port 5433) / SQLite (tests). Every row scoped by `org_id`.
 - **Storage:** pluggable local / S3 / MinIO.
 - **ASR:** pluggable provider (mock / Deepgram / AssemblyAI / Whisper). Indonesia default: Deepgram.
-- **LLM:** Anthropic (Claude); `llm_mock.py` only when no key is set.
+- **LLM:** switchable — Gemini (testing, dummy data) or Anthropic Claude (`claude-sonnet-5`), via `LLM_PROVIDER`; new modules fall back to extractive mode without a key, legacy routers to `llm_mock.py`.
 - **Frontend:** Next.js (App Router) + MUI + React Query (server state) + Redux (auth only).
 - **Auth:** JWT, roles (admin / researcher / viewer). Token in localStorage **and** `qe_token`
   cookie (the Next.js middleware gates routes on the cookie).
@@ -48,10 +48,13 @@ retired Claude model is unused by the UI), fieldwork_qc. **Still legacy** (`app/
 remove once nothing calls them), chat, clips, quantitative, collaboration, admin, usage, websocket,
 multimodal.
 
-**LLM calls** (new code): `app/modules/analysis/engine.py → ClaudeAnalyst` — Anthropic SDK,
-`beta.messages.create` with structured JSON output (`output_config.format`), `effort` from
-`ANALYSIS_EFFORT`, model `ANALYSIS_MODEL` (default `claude-opus-5-5`), and server-side refusal
-fallbacks (`fallbacks="default"`, beta `server-side-fallback-2026-07-01`). Citations are validated
+**LLM calls** (new code): `app/core/llm_providers.py` is the provider switch (`LLM_PROVIDER`).
+`llm_for(settings, purpose)` returns a `JsonLLM` — `GeminiJSON` (google-genai,
+`response_json_schema`, retries 429 for analysis) or `ClaudeJSON` (Anthropic
+`beta.messages.create` with structured output via `output_config.format`, `effort`, prompt caching;
+server-side refusal fallbacks only on models that support them) — or `None` → extractive mode.
+`analysis/engine.LLMAnalyst` and `chat/engine.LLMChat` only see that interface, and
+`friendly_llm_error` turns provider errors into readable UI messages. Citations are validated
 against the transcript's own turn ids, so a model can't cite a turn that doesn't exist or belongs
 to someone else. The legacy pipeline in `app/llm.py` still uses `MODEL_NAME`. Migrate one module per change, API paths
 unchanged, test failure list unchanged or shorter.

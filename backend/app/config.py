@@ -17,12 +17,17 @@ class Settings(BaseSettings):
     # LLM
     anthropic_api_key: str = ""
     model_name: str = "claude-sonnet-4-6"           # legacy 3-stage pipeline (app/llm.py)
-    # Analysis grid + content analysis (app/modules/analysis). Effort: low|medium|high|xhigh|max.
-    analysis_model: str = "claude-opus-5-5"
+    # Which LLM powers the analysis grid, content analysis and project chat:
+    # "gemini" | "anthropic". No key for the chosen provider -> extractive (no-AI) mode.
+    llm_provider: str = "anthropic"
+    # Google Gemini (app/core/llm_providers.GeminiJSON)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    # Anthropic Claude. Effort: low|medium|high|xhigh|max.
+    analysis_model: str = "claude-sonnet-5"
     analysis_effort: str = "high"
-    # Project chat (app/modules/chat): interactive, so a lighter effort by default.
-    chat_model: str = "claude-opus-5-5"
-    chat_effort: str = "medium"
+    chat_model: str = "claude-sonnet-5"
+    chat_effort: str = "medium"      # chat is interactive: lighter effort
     stage_max_tokens: int = 1800
 
     # SaaS plans / usage

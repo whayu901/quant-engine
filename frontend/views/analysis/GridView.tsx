@@ -7,6 +7,7 @@ import {
 } from '@mui/material';
 import { DeleteOutline, Description, Download, Edit, FormatQuote, Refresh } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
+import { GeminiDataWarning } from '@/components/moleculs/ai/AiModeChip';
 import { EvidenceDrawer } from '@/components/moleculs/analysis/EvidenceDrawer';
 import { GridFormDialog } from '@/components/moleculs/analysis/GridFormDialog';
 import { GridStatusChip } from '@/components/moleculs/analysis/GridStatusChip';
@@ -61,10 +62,12 @@ export function GridView() {
       )}
       {g.status === 'done' && g.mode === 'extractive' && (
         <Alert severity="warning" sx={{ mb: 3 }}>
-          Extractive mode: no Anthropic API key is configured, so each cell shows the participant&apos;s most
-          relevant turn instead of an AI summary. Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and re-run.
+          Extractive mode: no API key is configured for the selected AI provider, so each cell shows the
+          participant&apos;s most relevant turn instead of an AI summary. Set <code>LLM_PROVIDER</code> and its key
+          (<code>GEMINI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>) in <code>.env</code> and re-run.
         </Alert>
       )}
+      {g.status === 'done' && <GeminiDataWarning mode={g.mode} />}
       {vm.actionError && <Alert severity="error" sx={{ mb: 3 }}>{vm.actionError}</Alert>}
 
       <Tabs value={vm.tab} onChange={(_e, t) => vm.setTab(t)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>

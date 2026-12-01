@@ -6,6 +6,17 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## LLM provider switch — 2026-12-01 (branch)
+
+`LLM_PROVIDER=gemini | anthropic` (`app/core/llm_providers.py`). Gemini (`gemini-2.5-flash`, free
+tier, **dummy data only**) is the working provider while flows are refined; Claude defaults moved
+to `claude-sonnet-5` for the switch back. UI chips show "AI · Gemini" / "AI · Claude" /
+"Extractive", plus a dummy-data reminder on Gemini results. **Verified live** on the seeded demo
+FGD: grid + content analysis + chat all answer in Bahasa Indonesia with verbatim citations.
+Live test fixes: Gemini client pinned to API `v1beta`; 5xx "overloaded" retried; chat schema
+accepts `gemini`; transcripts with status `completed` (seed + legacy ingestion) now count as ready
+for analysis/chat; chat column no longer overflows on long quotes. Tests: 409 passed.
+
 ## Phase 1e — project chat — 2026-12-01 (branch)
 
 Project → **Chat** tab: ask questions about all interviews; answers cite turns with `[n]`
