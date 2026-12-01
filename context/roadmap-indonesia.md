@@ -162,7 +162,19 @@ Follow-ups noticed: the seeded demo interview's recording file doesn't exist (pl
 | **0 · Foundation** | Backend skeleton (`core/`, `modules/`), move `fieldwork_qc` + `auth` + `projects` as the pattern; frontend skeleton (`views/`, `logic/`, `atoms/moleculs`, `store/requests`), move Fieldwork QC + login. Real LLM provider switch (Anthropic) + real ASR provider. | QC demo still works; tests green; one module per layer shows the pattern |
 | **1 · Core qual loop (P0)** | Project → upload / import Meet+Zoom recording → Bahasa transcript with speaker roles → transcript viewer → analysis grid → content analysis → evidence panel → chat | A full interview project can be run end-to-end in the UI, in Bahasa |
 | **2 · Deliverables (P1)** | Clips & reels UI, PPT/Word export, concept testing UI, translation ID↔EN, PII masking (UU PDP) | A Kadence-style deliverable comes out of the tool |
-| **3 · Scale (P2)** | Live bot (Recall.ai), Skills/templates, cross-project memory, workspaces + viewers, Google Drive import | |
-| **4 · Enterprise (P3)** | API/MCP, hosting in Jakarta region, UU PDP documentation, audit | |
+| **Q · Fieldwork QC into Kadence's workflow** (✅ built 2026-12-01 — needs a real SurveyToGo export + Kadence QA review) | CAPI import adapters with column mapping (SurveyToGo export now, k-oins when its format is known, Dooblo API when credentials arrive); complete review audit trail; **ISO 20252 fieldwork-validation audit report** (coverage, flags, decisions with who/when/why, interviewer outcomes). See [[2026-12-01-next-phase-fieldwork-qc-integration-iso20252]]. | A real SurveyToGo export can be QC'd end to end and produces an audit report Kadence QA would file |
+| **3 · Scale (P2)** — 📅 week of 8 Dec 2026 (after the demo) | Live bot (Recall.ai), Skills/templates, cross-project memory, workspaces + viewers, Google Drive import | |
+| **4 · Enterprise (P3)** — 📅 week of 8 Dec 2026 (after the demo) | API/MCP, hosting in Jakarta region, UU PDP documentation, audit | |
+
+## Schedule (set 2026-12-01)
+
+- **Until Mon 7 Dec — demo prep only:** turn on real transcription (Deepgram), clean test data out
+  of the demo project, update [[demo-runbook]] (open with Fieldwork QC + SurveyToGo import + ISO
+  20252 report, then the qual flow). No new features.
+- **Week of 8 Dec — Phase 3 + Phase 4 ("full war"):** parallel agents, one per item, same pattern
+  as Phases 1–Q. Needs from Wahyu/Kadence before or during that week: Recall.ai account (paid per
+  recorded hour; US vendor → UU PDP disclosure), a cloud account + choice for Jakarta hosting
+  (e.g. AWS ap-southeast-3), and legal/QA input for the UU PDP documentation.
+- Feedback from the demo can reorder this.
 
 SEA expansion (Taglish/Singlish, PDPA, other markets) is **parked**, not dropped.

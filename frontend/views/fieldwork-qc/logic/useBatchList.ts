@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useBatches, useCreateBatch, useImportBatch, useRunBatch } from '@/store/queries/fieldwork';
 import { useProjectOptions } from '@/store/queries/projects';
+import { useImportWizard } from './useImportWizard';
 
 /** All state + handlers for the QC batch list (BatchListView is presentational). */
 export function useBatchList() {
@@ -13,6 +14,7 @@ export function useBatchList() {
   const createBatch = useCreateBatch();
   const importBatch = useImportBatch();
   const runBatch = useRunBatch();
+  const importWizard = useImportWizard();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState('');
@@ -67,6 +69,9 @@ export function useBatchList() {
     fileInputRef,
     onFileChosen,
     pickFileFor,
+    importWizard,
+    /** Opens the CAPI import wizard for a batch (replaces the bare file picker). */
+    openImportWizard: (batchId: string) => importWizard.start(batchId),
     rerun: (batchId: string) => runBatch.mutate(batchId),
     openBatch: (batchId: string) => router.push(`/fieldwork-qc/${batchId}`),
   };

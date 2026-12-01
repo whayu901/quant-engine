@@ -9,6 +9,7 @@ returns Pydantic DTOs (never ORM objects), and raises domain exceptions from
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 
 from ... import models as core_models, schemas as core_schemas
@@ -21,6 +22,7 @@ from ...models import _uid
 from ...models_phase1 import ImportJob
 from ...storage import storage
 from . import engine
+from .audit import recorder, views as audit_views
 from .models import FieldworkBatch
 from .repository import FieldworkRepository
 from .schemas import (
@@ -67,8 +69,11 @@ class FieldworkQCService:
 
     def _detail(self, interview) -> InterviewDetailOut:
         out = InterviewDetailOut.model_validate(interview)
-        out.flags = [QCFlagOut.model_validate(f)
-                     for f in self.repo.flags_for_interview(interview.id)]
+        flags = self.repo.flags_for_interview(interview.id)
+        names = self.repo.user_names([f.reviewer_id for f in flags])
+        out.flags = [audit_views.flag_out(self.repo, f, names) for f in flags]
+        out.history, out.excluded, out.exclusion_reason = audit_views.history(
+            self.repo, interview, flags)
         return out
 
     def _import_out(self, job: ImportJob, batch_id: str) -> FieldworkImportOut:
@@ -107,7 +112,7 @@ class FieldworkQCService:
         batch = self._batch(batch_id)
         batch.status = "running"
         self.repo.commit()
-        _tasks().run_fieldwork_qc.delay(batch_id)
+        _tasks().run_fieldwork_qc.delay(batch_id, self.user.id)
         self.repo.refresh(batch)
         return FieldworkBatchOut.model_validate(batch)
 
@@ -202,24 +207,43 @@ class FieldworkQCService:
 
     def resolve_flag(self, flag_id: str, body: FlagResolveIn) -> QCFlagOut:
         """Reviewer decision on a flag; re-scores the interview from its
-        non-dismissed flags (dismiss them all and it falls back to `pass`)."""
+        non-dismissed flags (dismiss them all and it falls back to `pass`).
+
+        Records one append-only audit event (actor, time, reason, status
+        before/after). Dismissing a critical flag requires a written reason.
+        """
         if body.status not in REVIEW_DECISIONS:
             raise ValidationException("status must be 'confirmed' or 'dismissed'")
 
         flag = self.repo.get_flag(flag_id)
         if not flag:
             raise ResourceNotFoundException("QCFlag", flag_id)
+        note = (body.note or "").strip()
+        if body.status == "dismissed" and flag.severity == "critical" and not note:
+            raise ValidationException(
+                "A written reason is required to dismiss a critical flag.",
+                {"field": "note", "flag_id": flag.id, "severity": flag.severity})
+
+        interview = self.repo.get_interview(flag.interview_id)
+        before = recorder.snapshot(interview)
+        from_status = flag.status
         flag.status = body.status
         flag.reviewer_id = self.user.id
-        if body.note:
-            flag.detail = {**(flag.detail or {}), "reviewer_note": body.note}
+        flag.reviewed_at = datetime.utcnow()
+        detail = dict(flag.detail or {})
+        if note:
+            detail["reviewer_note"] = note
+        else:
+            detail.pop("reviewer_note", None)   # never keep a stale reason from an earlier decision
+        flag.detail = detail
 
         # Filter in Python so the just-updated flag counts regardless of autoflush.
-        interview = self.repo.get_interview(flag.interview_id)
-        active = [f for f in self.repo.flags_for_interview(interview.id) if f.status != "dismissed"]
-        interview.qc_status, interview.qc_score = engine.score(
-            [{"check": f.check, "severity": f.severity} for f in active])
+        audit_views.rescore(self.repo, interview)
+        recorder.record_event(
+            self.repo.db, org_id=self.user.org_id, batch_id=flag.batch_id, action=body.status,
+            user=self.user, interview=interview, flag=flag, from_status=from_status,
+            to_status=body.status, note=note, before=before)
 
         self.repo.commit()
         self.repo.refresh(flag)
-        return QCFlagOut.model_validate(flag)
+        return audit_views.flag_out(self.repo, flag)

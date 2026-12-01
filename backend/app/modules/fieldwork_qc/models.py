@@ -16,7 +16,7 @@ guaranteed to exist in every deployment.
 from datetime import datetime
 from sqlalchemy import (
     Column, String, Text, DateTime, ForeignKey, Integer, Float, JSON,
-    UniqueConstraint,
+    UniqueConstraint, Index, event,
 )
 from sqlalchemy.orm import relationship
 from ...database import Base
@@ -94,6 +94,9 @@ class QCFlag(Base):
     detail = Column(JSON)                                # the evidence
     status = Column(String(16), default="open")          # open | confirmed | dismissed
     reviewer_id = Column(String(32), ForeignKey("users.id"), nullable=True)
+    # When the reviewer decided. NULL on a non-open flag = reviewed before the
+    # audit trail existed ("reviewed, time unknown") — never back-filled.
+    reviewed_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
     interview = relationship("Interview", back_populates="flags")
@@ -115,3 +118,50 @@ class InterviewerScore(Base):
     computed_at = Column(DateTime, default=datetime.utcnow)
 
     batch = relationship("FieldworkBatch", back_populates="interviewer_scores")
+
+
+class QCReviewEvent(Base):
+    """Append-only audit record of one review/QC action.
+
+    Soft references only (no FKs to batch/interview/flag): a re-run of the QC
+    deletes and re-creates flags, and the audit trail must outlive that. The
+    ORM refuses UPDATE/DELETE of an event (see listeners below) and the API
+    exposes no route that could.
+    """
+    __tablename__ = "qc_review_events"
+    __table_args__ = (
+        Index("ix_qc_review_events_batch_created", "batch_id", "created_at"),
+    )
+
+    id = Column(String(32), primary_key=True, default=_uid)
+    org_id = Column(String(32), ForeignKey("orgs.id"), nullable=False, index=True)
+    batch_id = Column(String(32), nullable=False, index=True)
+    interview_id = Column(String(32), nullable=True, index=True)
+    flag_id = Column(String(32), nullable=True, index=True)
+    actor_id = Column(String(32), nullable=True)          # NULL = system
+    actor_name = Column(String(255), nullable=True)       # snapshot at the time
+    # confirmed | dismissed | reopened | note | interview_excluded |
+    # interview_reinstated | rules_changed | qc_run
+    action = Column(String(32), nullable=False, index=True)
+    check = Column(String(64), nullable=True)             # flag's detector, for filtering
+    severity = Column(String(16), nullable=True)
+    interviewer_id = Column(String(128), nullable=True)   # snapshot, for filtering
+    from_status = Column(String(32), nullable=True)
+    to_status = Column(String(32), nullable=True)
+    note = Column(Text, nullable=True)
+    qc_status_before = Column(String(32), nullable=True)
+    qc_status_after = Column(String(32), nullable=True)
+    qc_score_before = Column(Float, nullable=True)
+    qc_score_after = Column(Float, nullable=True)
+    meta = Column(JSON, nullable=True)                    # rules snapshot, detector counts, diffs
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+@event.listens_for(QCReviewEvent, "before_update")
+def _events_are_immutable(mapper, connection, target):
+    raise RuntimeError("qc_review_events is append-only: events cannot be updated")
+
+
+@event.listens_for(QCReviewEvent, "before_delete")
+def _events_are_permanent(mapper, connection, target):
+    raise RuntimeError("qc_review_events is append-only: events cannot be deleted")

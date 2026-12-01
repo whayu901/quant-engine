@@ -12,7 +12,10 @@ AI tools don't touch.
 Kadence's president director: "good, but not as complete as CoLoop". So: **Indonesia first** (SEA
 parked), make the qual platform **CoLoop-complete for real** (working UI, real AI, Bahasa Indonesia,
 Google Meet / Zoom / Teams recording), keep Fieldwork QC as the differentiator, and clean the
-architecture as we go. Plan: [[roadmap-indonesia]]. Decision: [[2026-11-30-direction-B-indonesia-coloop-complete]].
+architecture as we go. Plan: [[roadmap-indonesia]].
+**Update 2026-12-01:** qual Phases 1–2 are done; the next phase goes back to the moat — Fieldwork QC
+into Kadence's workflow (CAPI adapters + ISO 20252 audit report), positioned as a QC layer on top of
+their CAPI, not a replacement. Phase 3 qual waits. Decision: [[2026-11-30-direction-B-indonesia-coloop-complete]].
 
 ## Direction A (2026-06-30) — superseded by B
 The CoLoop-parity qual platform is **already built** (Phase 0-7: auth, ingestion, analysis grid,
@@ -21,7 +24,9 @@ base — keep it, but stop expanding it as the differentiator.** Energy now goes
 
 ## What "winning" looks like (in order)
 1. **Fieldwork QC / Verifier** built — proves data-collection integrity at scale; nothing CoLoop or
-   any incumbent sells to Kadence. _(NOT built yet — the priority.)_
+   any incumbent sells to Kadence. _(Built and demo-ready; next: plug into Kadence's CAPI exports
+   (SurveyToGo / k-oins) + ISO 20252 audit report — see
+   [[2026-12-01-next-phase-fieldwork-qc-integration-iso20252]].)_
 2. **SEA layer** real: code-mix transcription, in-region hosting + UU PDP/PDPA, local integrations
    (SurveyToGo / tSurvey / KOINS / WhatsApp).
 3. _(Later)_ Beat CoLoop more broadly on qual + add quant depth — only after 1 and 2.

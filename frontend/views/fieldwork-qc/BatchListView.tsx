@@ -8,6 +8,7 @@ import {
 import { Add, FactCheck, PlayArrow, Search, Upload } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { batchStatusColor } from '@/helpers/fieldwork/qcStatus';
+import { ImportWizardDialog } from '@/components/moleculs/fieldwork/ImportWizardDialog';
 import { useBatchList } from './logic/useBatchList';
 
 export function BatchListView() {
@@ -67,8 +68,8 @@ export function BatchListView() {
                   <TableCell align="right">{b.result_summary?.flags_total ?? '—'}</TableCell>
                   <TableCell>{new Date(b.created_at).toLocaleDateString()}</TableCell>
                   <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-                    <Tooltip title="Import CSV/XLSX & run">
-                      <IconButton size="small" onClick={() => vm.pickFileFor(b.id)}><Upload fontSize="small" /></IconButton>
+                    <Tooltip title="Import CSV/XLSX (SurveyToGo, k-oins…) & run">
+                      <IconButton size="small" onClick={() => vm.openImportWizard(b.id)}><Upload fontSize="small" /></IconButton>
                     </Tooltip>
                     <Tooltip title="Re-run detectors">
                       <IconButton size="small" onClick={() => vm.rerun(b.id)}><PlayArrow fontSize="small" /></IconButton>
@@ -83,6 +84,8 @@ export function BatchListView() {
           </Table>
         </TableContainer>
       )}
+
+      <ImportWizardDialog vm={vm.importWizard} />
 
       <input ref={vm.fileInputRef} type="file" accept=".csv,.xlsx,.xls" hidden onChange={vm.onFileChosen} />
 

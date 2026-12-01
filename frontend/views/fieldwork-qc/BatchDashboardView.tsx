@@ -12,6 +12,7 @@ import {
 import { ArrowBack, Block, CheckCircle, RateReview, ReportProblem } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { StatCard } from '@/components/moleculs/StatCard';
+import { AuditCard } from '@/components/moleculs/fieldwork/AuditCard';
 import InterviewTable from '@/components/moleculs/fieldwork/InterviewTable';
 import InterviewMap from '@/components/moleculs/fieldwork/LazyInterviewMap';
 import { useBatchDashboard, type StatusFilter } from './logic/useBatchDashboard';
@@ -49,6 +50,11 @@ export function BatchDashboardView() {
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 3 }}>
         {r.interviews_total} interviews. Axes are independent signals (a record can be both fraud and ineligible) — not a 100% pie.
       </Typography>
+
+      {vm.audit && (
+        <AuditCard report={vm.audit} events={vm.auditEvents} downloading={vm.downloading}
+                   error={vm.downloadError} onDownload={vm.downloadAudit} />
+      )}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 3, mb: 3 }}>
         <Card><CardContent>

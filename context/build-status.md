@@ -6,6 +6,12 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase Q — Fieldwork QC into Kadence's workflow — 2026-12-01 (branch, 2 parallel agents, integrated + verified)
+
+- **CAPI import adapters** (`fieldwork_qc/capi/`): SurveyToGo profile, saved mapping profiles (k-oins-ready), import wizard, Dooblo client (unverified). Verified on a scratch batch: synthetic SurveyToGo export → 52 imported, 1 skipped, 1 row problem → QC → 70 flags (same as the reference CSV).
+- **Audit trail + ISO 20252 report** (`fieldwork_qc/audit/`): append-only review events, reason required to dismiss critical flags, Word/Excel audit report, dashboard audit card. Verified on the scratch batch (422 without reason, events with actor/time/reason, report "NOT YET VALIDATED: 67 of 70").
+- Main demo batch untouched (52 interviews / 70 flags). Migrations `d1a1b2c3d4e5` + `d2b2c3d4e5f6` merged by `d3c3d4e5f6a7`.
+
 ## Phase 2e + 2f — 2026-12-01 (branch, 2 parallel agents, integrated + verified)
 
 - **2e Concept testing (qual)** — `app/modules/concepts/` (routes `/projects/{id}/concept-tests`, `/concept-tests/{id}[/run|/results]`; legacy quant routes under `/api/v1/quant` untouched). Verified live with Gemini on the demo FGD (preferred concept, sentiment %, ratings with n, matrix with quotes). Fix during integration: participant codes (p1, p2) no longer leak into synthesis prose.

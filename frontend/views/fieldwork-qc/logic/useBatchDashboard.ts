@@ -2,7 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useBatch, useInterviewers, useInterviews, useReport } from '@/store/queries/fieldwork';
+import { useAuditEvents, useAuditReport, useBatch, useInterviewers, useInterviews, useReport } from '@/store/queries/fieldwork';
+import { fieldworkService } from '@/store/requests/fieldwork';
+import { saveBlob } from '@/helpers/clips/format';
 import { checkLabel } from '@/helpers/fieldwork/flagText';
 import { STATUS_HEX } from '@/helpers/fieldwork/qcStatus';
 import { DEFAULT_GPS_BBOX, type GpsBbox, type QcStatus } from '@/types/fieldwork';
@@ -15,10 +17,14 @@ export function useBatchDashboard() {
   const router = useRouter();
   const batchId = String(useParams().batchId);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [downloading, setDownloading] = useState<'docx' | 'xlsx' | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const batch = useBatch(batchId);
   const report = useReport(batchId);
   const interviewers = useInterviewers(batchId);
+  const audit = useAuditReport(batchId);
+  const auditEvents = useAuditEvents(batchId, 6);
   const interviews = useInterviews(batchId, statusFilter === 'all' ? undefined : statusFilter);
 
   const bbox: GpsBbox = (batch.data?.rules?.['gps_bbox'] as GpsBbox) ?? DEFAULT_GPS_BBOX;
@@ -53,6 +59,22 @@ export function useBatchDashboard() {
     interviewsLoading: interviews.isLoading,
     statusFilter,
     setStatusFilter,
+    audit: audit.data,
+    auditEvents: auditEvents.data?.items ?? [],
+    downloading,
+    downloadError,
+    downloadAudit: async (format: 'docx' | 'xlsx') => {
+      setDownloading(format); setDownloadError(null);
+      try {
+        const blob = await fieldworkService.downloadAuditReport(batchId, format);
+        const stem = (batch.data?.name ?? 'batch').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'batch';
+        saveBlob(blob, `fieldwork-validation-audit_${stem}.${format}`);
+      } catch (e) {
+        setDownloadError((e as Error).message || 'Could not generate the audit report.');
+      } finally {
+        setDownloading(null);
+      }
+    },
     goToBatches: () => router.push('/fieldwork-qc'),
     openInterview: (interviewId: string) =>
       router.push(`/fieldwork-qc/${batchId}/interviews/${interviewId}`),

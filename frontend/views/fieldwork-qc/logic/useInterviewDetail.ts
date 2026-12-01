@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useBatch, useInterview, useResolveFlag } from '@/store/queries/fieldwork';
 import { naturalCompare } from '@/helpers/fieldwork/flagText';
@@ -14,6 +14,14 @@ function pinColorFor(flags: QCFlag[]): string {
   return '#0066FF';
 }
 
+/** Backend errors arrive as {detail: string | {message}}. */
+function errorText(err: unknown): string {
+  const d = (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
+  if (typeof d === 'string') return d;
+  if (d && typeof d === 'object' && 'message' in d) return String((d as { message: unknown }).message);
+  return (err as Error).message || 'Something went wrong.';
+}
+
 /** All state + handlers for one interview's QC detail and reviewer actions. */
 export function useInterviewDetail() {
   const router = useRouter();
@@ -24,6 +32,8 @@ export function useInterviewDetail() {
   const batch = useBatch(batchId);
   const { data: iv, isLoading, error } = useInterview(interviewId);
   const resolveFlag = useResolveFlag(interviewId);
+  // Dismissing a critical flag needs a written reason -> small dialog.
+  const [pendingDismiss, setPendingDismiss] = useState<QCFlag | null>(null);
 
   const hasGps = iv?.gps_lat != null && iv?.gps_lng != null;
 
@@ -53,7 +63,19 @@ export function useInterviewDetail() {
     mapPoints,
     resolving: resolveFlag.isPending,
     confirmFlag: (flagId: string) => resolveFlag.mutate({ flagId, body: { status: 'confirmed' } }),
-    dismissFlag: (flagId: string) => resolveFlag.mutate({ flagId, body: { status: 'dismissed' } }),
+    dismissFlag: (flag: QCFlag) => {
+      if (flag.severity === 'critical') { resolveFlag.reset(); setPendingDismiss(flag); return; }
+      resolveFlag.mutate({ flagId: flag.id, body: { status: 'dismissed' } });
+    },
+    pendingDismiss,
+    cancelDismiss: () => setPendingDismiss(null),
+    submitDismiss: (reason: string) => {
+      if (!pendingDismiss) return;
+      resolveFlag.mutate({ flagId: pendingDismiss.id, body: { status: 'dismissed', note: reason } },
+                         { onSuccess: () => setPendingDismiss(null) });
+    },
+    resolveError: resolveFlag.error ? errorText(resolveFlag.error) : null,
+    history: [...(iv?.history ?? [])].reverse(),
     goToBatches: () => router.push('/fieldwork-qc'),
     goToBatch: () => router.push(`/fieldwork-qc/${batchId}`),
   };

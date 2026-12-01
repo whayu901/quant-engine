@@ -4,7 +4,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fieldworkService } from '@/store/requests/fieldwork';
-import type { FlagResolvePayload, QcStatus } from '@/types/fieldwork';
+import type { FlagResolvePayload, ImportMapping, QcStatus } from '@/types/fieldwork';
 
 export const fieldworkKeys = {
   all: ['fieldwork'] as const,
@@ -14,7 +14,10 @@ export const fieldworkKeys = {
   interviewers: (id: string) => [...fieldworkKeys.all, 'interviewers', id] as const,
   interviews: (id: string, status?: QcStatus) =>
     [...fieldworkKeys.all, 'interviews', id, status ?? 'all'] as const,
+  importProfiles: () => [...fieldworkKeys.all, 'import-profiles'] as const,
   interview: (id: string) => [...fieldworkKeys.all, 'interview', id] as const,
+  audit: (id: string) => [...fieldworkKeys.all, 'audit', id] as const,
+  auditEvents: (id: string) => [...fieldworkKeys.all, 'audit-events', id] as const,
 };
 
 export function useBatches() {
@@ -104,6 +107,67 @@ export function useResolveFlag(interviewId: string) {
     onSuccess: () => {
       // Re-fetch the interview so its recomputed qc_status is reflected.
       qc.invalidateQueries({ queryKey: fieldworkKeys.interview(interviewId) });
+      // The audit report, event list and dashboard report depend on review state.
+      qc.invalidateQueries({ queryKey: [...fieldworkKeys.all, 'audit'] });
+      qc.invalidateQueries({ queryKey: [...fieldworkKeys.all, 'audit-events'] });
+      qc.invalidateQueries({ queryKey: [...fieldworkKeys.all, 'report'] });
     },
+  });
+}
+
+// --- CAPI import wizard ---------------------------------------------------------
+
+export function useImportProfiles(enabled = true) {
+  return useQuery({
+    queryKey: fieldworkKeys.importProfiles(),
+    queryFn: () => fieldworkService.listImportProfiles(),
+    enabled,
+  });
+}
+
+export function usePreviewImport() {
+  return useMutation({
+    mutationFn: ({ file, profile, mapping }: { file: File; profile?: string; mapping?: ImportMapping }) =>
+      fieldworkService.previewImport(file, { profile, mapping }),
+  });
+}
+
+export function useImportWithMapping() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { batchId: string; file: File; profile?: string; mapping?: ImportMapping; saveAs?: string }) =>
+      fieldworkService.importWithMapping(v.batchId, v.file,
+        { profile: v.profile, mapping: v.mapping, saveAs: v.saveAs }),
+    onSuccess: (_d, { batchId }) => {
+      qc.invalidateQueries({ queryKey: fieldworkKeys.batch(batchId) });
+      qc.invalidateQueries({ queryKey: fieldworkKeys.batches() });
+      qc.invalidateQueries({ queryKey: fieldworkKeys.importProfiles() });
+    },
+  });
+}
+
+export function useDeleteImportProfile() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => fieldworkService.deleteImportProfile(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: fieldworkKeys.importProfiles() }),
+  });
+}
+
+// --- audit trail + audit report ---------------------------------------------------
+
+export function useAuditReport(batchId: string) {
+  return useQuery({
+    queryKey: fieldworkKeys.audit(batchId),
+    queryFn: () => fieldworkService.getAuditReport(batchId),
+    enabled: !!batchId,
+  });
+}
+
+export function useAuditEvents(batchId: string, limit = 8) {
+  return useQuery({
+    queryKey: [...fieldworkKeys.auditEvents(batchId), limit],
+    queryFn: () => fieldworkService.listAuditEvents(batchId, { limit }),
+    enabled: !!batchId,
   });
 }

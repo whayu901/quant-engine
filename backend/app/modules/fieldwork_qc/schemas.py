@@ -76,12 +76,45 @@ class QCFlagOut(BaseModel):
     detail: Optional[Dict[str, Any]] = None
     status: str                                  # open | confirmed | dismissed
     reviewer_id: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
+    # Filled by the service (not ORM columns):
+    reviewer_name: Optional[str] = None
+    reason: Optional[str] = None                 # reviewer's note / reason
+    review_time_unknown: bool = False            # reviewed before the audit trail existed
     created_at: datetime
 
 
+class QCReviewEventOut(BaseModel):
+    """One immutable audit record (see audit/)."""
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    batch_id: str
+    interview_id: Optional[str] = None
+    flag_id: Optional[str] = None
+    actor_id: Optional[str] = None
+    actor_name: Optional[str] = None
+    action: str
+    check: Optional[str] = None
+    severity: Optional[str] = None
+    interviewer_id: Optional[str] = None
+    from_status: Optional[str] = None
+    to_status: Optional[str] = None
+    note: Optional[str] = None
+    qc_status_before: Optional[str] = None
+    qc_status_after: Optional[str] = None
+    qc_score_before: Optional[float] = None
+    qc_score_after: Optional[float] = None
+    meta: Optional[Dict[str, Any]] = None
+    created_at: Optional[datetime] = None         # None = legacy review, time unknown
+    time_unknown: bool = False
+
+
 class InterviewDetailOut(InterviewOut):
-    """Interview detail with its QC flags."""
+    """Interview detail with its QC flags, exclusion state and review history."""
     flags: list[QCFlagOut] = []
+    excluded: bool = False
+    exclusion_reason: Optional[str] = None
+    history: list[QCReviewEventOut] = []
 
 
 class InterviewerScoreOut(BaseModel):
@@ -126,3 +159,25 @@ class FieldworkReportOut(BaseModel):
     by_check: Dict[str, int]
     interviewers: list[InterviewerSummary]
     trend: list[TrendPoint]
+
+
+class FlagReopenIn(BaseModel):
+    note: Optional[str] = None
+
+
+class NoteIn(BaseModel):
+    note: str
+    flag_id: Optional[str] = None
+
+
+class InterviewExcludeIn(BaseModel):
+    reason: str
+
+
+class InterviewReinstateIn(BaseModel):
+    reason: Optional[str] = None
+
+
+class RulesUpdateIn(BaseModel):
+    rules: Dict[str, Any]
+    reason: Optional[str] = None

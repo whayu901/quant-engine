@@ -6,6 +6,8 @@ import {
 } from '@mui/material';
 import { ArrowBack, GraphicEq, OpenInNew } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
+import { AuditReasonDialog } from '@/components/moleculs/fieldwork/AuditReasonDialog';
+import { AuditTimeline } from '@/components/moleculs/fieldwork/AuditTimeline';
 import { FlagCard } from '@/components/moleculs/fieldwork/FlagCard';
 import InterviewMap from '@/components/moleculs/fieldwork/LazyInterviewMap';
 import { qcStatusColor } from '@/helpers/fieldwork/qcStatus';
@@ -104,12 +106,33 @@ export function InterviewDetailView() {
             <Stack spacing={2}>
               {vm.flags.map((f) => (
                 <FlagCard key={f.id} flag={f} selfRef={iv.external_id} disabled={vm.resolving}
-                          onConfirm={() => vm.confirmFlag(f.id)} onDismiss={() => vm.dismissFlag(f.id)} />
+                          onConfirm={() => vm.confirmFlag(f.id)} onDismiss={() => vm.dismissFlag(f)} />
               ))}
             </Stack>
           )}
         </CardContent></Card>
       </Box>
+
+      {vm.resolveError && !vm.pendingDismiss && <Alert severity="error" sx={{ mt: 3 }}>{vm.resolveError}</Alert>}
+
+      <Card sx={{ mt: 3 }}><CardContent>
+        <Typography variant="h6" gutterBottom>History</Typography>
+        {iv.excluded && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            Excluded from the dataset{iv.exclusion_reason ? `: ${iv.exclusion_reason}` : ''}
+          </Alert>
+        )}
+        <AuditTimeline events={vm.history} emptyText="No review activity on this interview yet." />
+      </CardContent></Card>
+
+      <AuditReasonDialog
+        open={!!vm.pendingDismiss}
+        title="Dismiss a critical flag"
+        description="Critical flags are strong fabrication or eligibility signals. Say why this one is not a problem, so the record stands up to audit."
+        error={vm.resolveError}
+        busy={vm.resolving}
+        onCancel={vm.cancelDismiss}
+        onSubmit={vm.submitDismiss} />
     </AppShell>
   );
 }

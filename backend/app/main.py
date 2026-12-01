@@ -30,6 +30,8 @@ from .modules.analysis import router as analysis_grids
 from .modules.concepts import router as concept_studies
 from .modules.chat import router as project_chat
 from .modules.fieldwork_qc import router as fieldwork_qc
+from .modules.fieldwork_qc import router_import as fieldwork_qc_import
+from .modules.fieldwork_qc import router_audit as fieldwork_qc_audit
 from .modules.clips import router as clips_reels
 from .modules.integrations import router as integrations
 # enterprise router temporarily disabled due to import issue
@@ -83,7 +85,7 @@ app.add_middleware(
 
 routers = [
     auth, projects, transcripts, analyses, analysis, usage, chat, admin,
-    quantitative, rag_config, collaboration, websocket, fieldwork_qc, analysis_grids, project_chat, clips_reels, integrations, concept_studies
+    quantitative, rag_config, collaboration, websocket, fieldwork_qc, fieldwork_qc_import, fieldwork_qc_audit, analysis_grids, project_chat, clips_reels, integrations, concept_studies
     # enterprise temporarily disabled due to import issue
 ]
 if has_clips:

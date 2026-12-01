@@ -129,46 +129,43 @@ def _mock(integration, batch) -> list[dict]:
 
 
 def _surveytogo(integration, batch) -> list[dict]:
-    """SurveyToGo / Dooblo live-fetch stub.
+    """SurveyToGo / Dooblo live fetch (UNVERIFIED until Kadence grants API access).
 
-    Validates that the required credentials are present in ``integration.config``
-    before attempting any network call.  Raises ``ValueError`` with a clear,
-    actionable message when credentials are missing.  After the credentials
-    check the live API call is left as a TODO pending vendor access.
+    Validates credentials first (clear ValueError, recorded as job.error), then pulls the
+    survey's interviews through ``capi.dooblo.DoobloClient`` and maps them with the
+    ``surveytogo`` profile into canonical-key rows that ``parse_rows`` normalises like
+    any other source. ``integration.config`` keys: ``api_token`` (or ``username`` +
+    ``password``), ``project_id`` (the survey id), optional ``base_url``, ``since`` (ISO date).
     """
+    from datetime import datetime
+
+    from .capi import dooblo, mapping as capi_mapping, profiles as capi_profiles
+
     config: dict = integration.config or {}
     api_token = (config.get("api_token") or "").strip()
-    project_id = (config.get("project_id") or "").strip()
+    username, password = config.get("username"), config.get("password")
+    survey_id = str(config.get("survey_id") or config.get("project_id") or "").strip()
 
-    if not api_token or not project_id:
+    if not (api_token or (username and password)) or not survey_id:
         raise ValueError(
             "configure SurveyToGo credentials (api_token, project_id)"
             " in the integration config"
         )
 
-    # TODO: implement the SurveyToGo / Dooblo live fetch once vendor access is confirmed.
-    #
-    # Intended call shape (Dooblo REST API v3):
-    #   GET https://api.dooblo.net/CAPI/v3/projects/{project_id}/surveys
-    #       ?format=json&pageSize=500&pageIndex={page}
-    #   Headers: Authorization: Bearer {api_token}
-    #            Accept: application/json
-    #
-    # Pagination: iterate while response["HasMore"] is True, incrementing pageIndex.
-    #
-    # Each survey item must be mapped to a raw row dict whose keys match the
-    # canonical fieldwork CSV columns:
-    #   external_id, interviewer_id, respondent_ref, started_at, ended_at,
-    #   duration_sec, gps_lat, gps_lng, audio_ref, q1_age .. q10_nps
-    # (and any additional answer columns present in the project questionnaire).
-    #
-    # Error handling: surface HTTP 4xx/5xx as RuntimeError with the response
-    # status code so the Celery task records a legible job.error.
+    since = None
+    if config.get("since"):
+        try:
+            since = datetime.fromisoformat(str(config["since"]))
+        except ValueError:
+            raise ValueError("integration config 'since' must be an ISO date, e.g. 2026-12-01")
 
-    raise NotImplementedError(
-        "SurveyToGo live fetch not implemented yet"
-        " — credentials present but the API call is pending vendor access"
-    )
+    client = dooblo.DoobloClient(dooblo.make_transport(), base_url=config.get("base_url"),
+                                 api_token=api_token or None, username=username, password=password)
+    raw = client.fetch_interviews(survey_id, since)
+    mapping = capi_profiles.BUILTINS["surveytogo"]["mapping"]
+    headers = list(dict.fromkeys(k for r in raw for k in r))
+    canonical, _skipped, _problems = capi_mapping.apply_mapping(mapping, raw, headers)
+    return capi_mapping.flatten_for_parse_rows(canonical)
 
 
 # ---------------------------------------------------------------------------
@@ -192,7 +189,6 @@ def fetch_interviews(integration, batch) -> list[dict]:
     Raises:
         ValueError: if no provider is registered for ``integration.kind``.
         ValueError: if a provider finds its credentials missing or invalid.
-        NotImplementedError: if the provider is a pending stub.
     """
     kind = (integration.kind or "").lower()
     provider = _SOURCES.get(kind)

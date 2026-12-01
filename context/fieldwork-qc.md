@@ -75,6 +75,33 @@ Expected totals: speeder 14 · straightlining 13 · gps_identical 12 · audio_pr
 duplicate_openend 8 · cadence_impossible 8 · eligibility 3 · gps_out_of_area 2 · too_long 1
 (70 flags; 24 pass / 13 flag / 15 reject). `tests/test_fieldwork_qc.py` asserts all of this.
 
+## CAPI import (Phase Q, 2026-12-01) — `fieldwork_qc/capi/`
+Import wizard (batch list → upload icon): upload → detected profile + confidence → column mapping →
+preview with row problems → import → run QC. Profiles: `qual_engine_csv` (fixture format),
+`surveytogo` (header aliases like SbjNum/Srvyr/VStart/VEnd/Latitude, day-first dates, decimal-comma
+GPS, `HH:MM:SS` durations, `;` delimiter, xlsx), `generic` + **saved org profiles** (for k-oins until
+its format is known). Endpoints: `POST /imports/preview`, `POST /batches/{id}/import-with-mapping`,
+`GET/POST/DELETE /import-profiles`. Dooblo API client in `capi/dooblo.py` (contract assumed —
+unverified until Kadence grants access).
+**Confirm with Kadence:** real SurveyToGo header names; question column names (detectors expect
+`q1_age`, `q3..q9` — other names need `answers.renames` in a saved profile).
+Verified: the synthetic SurveyToGo export (`tests/fixtures/capi/`) yields the same 70 flags.
+
+## Audit trail + ISO 20252 report (Phase Q, 2026-12-01) — `fieldwork_qc/audit/`
+- Append-only `qc_review_events` (who / when / from→to / reason) for confirm, dismiss, reopen,
+  notes, exclude/reinstate, rules changes and QC runs; `qc_flags.reviewed_at`. Dismissing a
+  **critical** flag requires a written reason (422 otherwise). Old reviews without events show as
+  "reviewed, time not recorded" (no invented timestamps).
+- Report: `GET /batches/{id}/audit-report[.docx|.xlsx]` — cover, validation statement ("NOT YET
+  VALIDATED: N of M flags open" until all reviewed), coverage, outcomes (fraud vs eligibility),
+  interviewers with *recommendations* (not decisions), method with batch thresholds, flag register
+  and event log. States it *supports* ISO 20252 record-keeping; clause mapping to be confirmed by
+  Kadence QA — no clause numbers are quoted.
+- Dashboard "Fieldwork validation audit" card; interview detail shows reviewer/time/reason per flag
+  and a History timeline.
+- Note: re-running QC resets flags to open (review events are kept); the report's interviewer table
+  is recomputed from non-dismissed flags, the dashboard leaderboard uses run-time scores.
+
 ## Not built yet
 - Real audio-vs-answers (needs real recordings + ASR; the check runs on mocked transcripts today).
-- Live SurveyToGo/Dooblo pull (needs API access from Kadence).
+- Live SurveyToGo/Dooblo pull (client written, needs API access from Kadence) and k-oins (format unknown).

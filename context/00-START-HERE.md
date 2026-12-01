@@ -23,6 +23,7 @@ page. Claude Code reads it every session; humans can edit it in Obsidian.
 - [[demo-runbook]] — Kadence demo 2026-12-07: setup, 10-min flow, Q&A
 
 ## Decisions (newest first)
+- [[2026-12-01-next-phase-fieldwork-qc-integration-iso20252]]
 - [[2026-12-01-llm-provider-switch-gemini-first]]
 - [[2026-11-30-direction-B-indonesia-coloop-complete]]
 - [[2026-06-30-direction-A-parity-as-tablestakes]]

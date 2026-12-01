@@ -227,3 +227,64 @@ def import_rows_into_batch(
     """
     parsed, skipped = parse_rows(raw_rows)
     return _persist(db, batch, parsed, skipped, source_format)
+
+
+# ---------------------------------------------------------------------------
+# Phase Q — CAPI adapters (see capi/). The functions above are unchanged; the
+# fixture CSV path (``import_into_batch``) still goes through ``parse_rows``.
+# ---------------------------------------------------------------------------
+
+def read_table(content: bytes, filename: str) -> tuple[list[str], list[dict]]:
+    """Read a CSV/XLSX export into ``(headers, rows)``.
+
+    Unlike ``_rows_from_bytes`` this also returns the header row for header-only
+    files, sniffs the CSV delimiter (Indonesian Excel exports ``;``), tolerates
+    non-UTF-8 text (Windows-1252), and drops fully empty rows.
+    """
+    name = (filename or "").lower()
+    if name.endswith((".xlsx", ".xlsm")):
+        import openpyxl
+        wb = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
+        try:
+            ws = wb.active
+            it = ws.iter_rows(values_only=True)
+            header_row = next(it, None)
+            if header_row is None:
+                return [], []
+            headers = [str(h).strip() if h is not None else "" for h in header_row]
+            rows = []
+            for raw in it:
+                if raw is None or all(c is None or str(c).strip() == "" for c in raw):
+                    continue
+                rows.append({headers[i]: (raw[i] if i < len(raw) else None)
+                             for i in range(len(headers)) if headers[i]})
+            return [h for h in headers if h], rows
+        finally:
+            wb.close()
+    if name.endswith(".xls"):
+        raise ValueError("Legacy .xls is not supported; save the export as .xlsx or .csv")
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = content.decode("cp1252", errors="replace")
+    sample = text[:4096]
+    delimiter = ","
+    first_line = sample.splitlines()[0] if sample.splitlines() else ""
+    counts = {d: first_line.count(d) for d in (",", ";", "\t", "|")}
+    best = max(counts, key=counts.get)
+    if counts[best] > 0:
+        delimiter = best
+    reader = csv.DictReader(io.StringIO(text), delimiter=delimiter)
+    headers = [h.strip() for h in (reader.fieldnames or []) if h and h.strip()]
+    rows = []
+    for r in reader:
+        r = {(k or "").strip(): v for k, v in r.items() if k and k.strip()}
+        if all(v is None or str(v).strip() == "" for v in r.values()):
+            continue
+        rows.append(r)
+    return headers, rows
+
+
+def persist_rows(db, batch, parsed: list[dict], skipped: list[dict], source_format: str) -> dict:
+    """Public wrapper over ``_persist`` for the CAPI adapters (same idempotent dedup)."""
+    return _persist(db, batch, parsed, skipped, source_format)

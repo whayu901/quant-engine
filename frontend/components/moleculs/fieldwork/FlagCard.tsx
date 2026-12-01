@@ -4,6 +4,7 @@ import { Box, Button, Chip, Divider, Stack, Typography } from '@mui/material';
 import { CheckCircle, DoNotDisturb } from '@mui/icons-material';
 import { checkLabel, describeFlag } from '@/helpers/fieldwork/flagText';
 import { severityColor } from '@/helpers/fieldwork/qcStatus';
+import { formatWhen } from '@/helpers/fieldwork/auditText';
 import type { QCFlag } from '@/types/fieldwork';
 
 interface FlagCardProps {
@@ -29,6 +30,15 @@ export function FlagCard({ flag, selfRef, disabled, onConfirm, onDismiss }: Flag
         )}
       </Stack>
       {sentence && <Typography variant="body2" sx={{ mb: 0.5 }}>{sentence}</Typography>}
+      {flag.status !== 'open' && (
+        <Box sx={{ mb: 0.5, p: 1, borderRadius: 1, backgroundColor: 'action.hover' }}>
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block' }}>
+            {flag.status === 'confirmed' ? 'Confirmed' : 'Dismissed'} by {flag.reviewer_name ?? 'unknown reviewer'}
+            {' · '}{flag.review_time_unknown ? 'time not recorded (reviewed before audit trail)' : formatWhen(flag.reviewed_at)}
+          </Typography>
+          {flag.reason && <Typography variant="body2">Reason: {flag.reason}</Typography>}
+        </Box>
+      )}
       <Box component="details" sx={{ '& summary': { cursor: 'pointer', fontSize: 11, color: 'text.secondary' } }}>
         <summary>Raw evidence</summary>
         <Box component="pre" sx={{ m: 0, mt: 0.5, fontSize: 11, whiteSpace: 'pre-wrap', wordBreak: 'break-word',
@@ -39,9 +49,9 @@ export function FlagCard({ flag, selfRef, disabled, onConfirm, onDismiss }: Flag
       <Divider sx={{ my: 1 }} />
       <Stack direction="row" spacing={1}>
         <Button size="small" variant="outlined" color="success" startIcon={<CheckCircle />}
-                disabled={disabled} onClick={onConfirm}>Confirm</Button>
+                disabled={disabled || flag.status === 'confirmed'} onClick={onConfirm}>Confirm</Button>
         <Button size="small" variant="outlined" color="warning" startIcon={<DoNotDisturb />}
-                disabled={disabled} onClick={onDismiss}>Dismiss</Button>
+                disabled={disabled || flag.status === 'dismissed'} onClick={onDismiss}>Dismiss</Button>
       </Stack>
     </Box>
   );

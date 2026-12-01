@@ -13,6 +13,12 @@ import type {
   QCFlag,
   FlagResolvePayload,
   QcStatus,
+  QCReviewEvent,
+  AuditReport,
+  ImportMapping,
+  ImportPreview,
+  ImportProfile,
+  ImportResult,
 } from '@/types/fieldwork';
 
 const BASE = '/api/v1/fieldwork-qc';
@@ -40,6 +46,35 @@ class FieldworkService {
     );
   }
 
+  // --- CAPI import wizard -------------------------------------------------------
+  private importForm(file: File, opts: { profile?: string; mapping?: ImportMapping; saveAs?: string }) {
+    const form = new FormData();
+    form.append('file', file);
+    if (opts.profile) form.append('profile', opts.profile);
+    if (opts.mapping) form.append('mapping', JSON.stringify(opts.mapping));
+    if (opts.saveAs) form.append('save_as', opts.saveAs);
+    return form;
+  }
+
+  previewImport(file: File, opts: { profile?: string; mapping?: ImportMapping } = {}) {
+    return apiClient.post<ImportPreview>(`${BASE}/imports/preview`, this.importForm(file, opts),
+      { headers: { 'Content-Type': 'multipart/form-data' } });
+  }
+
+  importWithMapping(batchId: string, file: File,
+                    opts: { profile?: string; mapping?: ImportMapping; saveAs?: string }) {
+    return apiClient.post<ImportResult>(`${BASE}/batches/${batchId}/import-with-mapping`,
+      this.importForm(file, opts), { headers: { 'Content-Type': 'multipart/form-data' } });
+  }
+
+  listImportProfiles() {
+    return apiClient.get<ImportProfile[]>(`${BASE}/import-profiles`);
+  }
+
+  deleteImportProfile(id: string) {
+    return apiClient.delete(`${BASE}/import-profiles/${id}`);
+  }
+
   runBatch(batchId: string) {
     return apiClient.post<FieldworkBatch>(`${BASE}/batches/${batchId}/run`);
   }
@@ -62,6 +97,21 @@ class FieldworkService {
 
   resolveFlag(flagId: string, body: FlagResolvePayload) {
     return apiClient.post<QCFlag>(`${BASE}/flags/${flagId}/resolve`, body);
+  }
+
+  // --- audit trail + ISO 20252 audit report --------------------------------------
+  getAuditReport(batchId: string) {
+    return apiClient.get<AuditReport>(`${BASE}/batches/${batchId}/audit-report`);
+  }
+
+  listAuditEvents(batchId: string, params: { skip?: number; limit?: number; action?: string;
+    interviewer_id?: string; check?: string; actor_id?: string } = {}) {
+    return apiClient.get<FieldworkPage<QCReviewEvent>>(`${BASE}/batches/${batchId}/audit-events`, { params });
+  }
+
+  downloadAuditReport(batchId: string, format: 'docx' | 'xlsx') {
+    return apiClient.get<Blob>(`${BASE}/batches/${batchId}/audit-report.${format}`,
+      { responseType: 'blob', timeout: 120000 });
   }
 }
 

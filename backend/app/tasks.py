@@ -7,7 +7,7 @@ from .storage import storage
 
 
 @celery_app.task(name="run_fieldwork_qc")
-def run_fieldwork_qc(batch_id: str):
+def run_fieldwork_qc(batch_id: str, actor_id: str = None):
     """Phase 3-4: run heuristic detectors over a batch's interviews.
 
     Idempotent — clears prior QCFlags + InterviewerScores and resets qc_status
@@ -27,6 +27,9 @@ def run_fieldwork_qc(batch_id: str):
         db.commit()
 
         interviews = db.query(Interview).filter(Interview.batch_id == batch_id).all()
+
+        prior_reviewed = db.query(QCFlag).filter(
+            QCFlag.batch_id == batch_id, QCFlag.status != "open").count()
 
         # Idempotent reset: drop prior flags + scores + reset statuses.
         db.query(QCFlag).filter(QCFlag.batch_id == batch_id).delete(synchronize_session=False)
@@ -74,6 +77,10 @@ def run_fieldwork_qc(batch_id: str):
             "flags_total": sum(by_check.values()),
         }
         batch.status = "completed"
+        from .modules.fieldwork_qc.audit.recorder import record_run_event
+        record_run_event(db, batch, rules=rules, by_check=by_check, by_status=by_status,
+                         n_interviews=len(interviews), prior_reviewed_flags=prior_reviewed,
+                         actor_id=actor_id)
         db.commit()
     except Exception as e:  # noqa
         db.rollback()
