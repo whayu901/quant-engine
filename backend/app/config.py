@@ -20,6 +20,9 @@ class Settings(BaseSettings):
     # Analysis grid + content analysis (app/modules/analysis). Effort: low|medium|high|xhigh|max.
     analysis_model: str = "claude-opus-5-5"
     analysis_effort: str = "high"
+    # Project chat (app/modules/chat): interactive, so a lighter effort by default.
+    chat_model: str = "claude-opus-5-5"
+    chat_effort: str = "medium"
     stage_max_tokens: int = 1800
 
     # SaaS plans / usage

@@ -155,6 +155,10 @@ def _tokens(text: str) -> set[str]:
             if len(w) >= 3 and w not in _STOP}
 
 
+# Public name for other modules (chat retrieval).
+keyword_tokens = _tokens
+
+
 class ExtractiveAnalyst:
     """Keyword-overlap retrieval. No summarising: cells show the participant's own words."""
 

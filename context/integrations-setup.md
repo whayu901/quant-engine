@@ -23,13 +23,18 @@ committed or pushed, **revoke it** in the provider's console (deleting the commi
 ANTHROPIC_API_KEY=sk-ant-api03-...     # console.anthropic.com → API Keys. Real API keys start with sk-ant-api03-
 ANALYSIS_MODEL=claude-opus-5-5         # analysis grid + content analysis
 ANALYSIS_EFFORT=high                   # low | medium | high | xhigh | max
+CHAT_MODEL=claude-opus-5-5             # project chat
+CHAT_EFFORT=medium                     # chat is interactive: lighter effort
 TRANSCRIPTION_PROVIDER=deepgram
 DEEPGRAM_API_KEY=...                   # console.deepgram.com
 DEEPGRAM_MODEL=nova-2                  # supports Bahasa Indonesia
 DEFAULT_LANGUAGE=id
 ```
 
-Then `docker compose up -d backend worker` (they re-read `.env` on restart). Without
+The Anthropic account also needs **credits** (Console → Plans & Billing); a valid key on an
+empty account fails with "credit balance is too low", shown in the UI as "no credits left".
+
+Then `docker compose up -d --force-recreate backend worker` (they re-read `.env` on creation). Without
 `ANTHROPIC_API_KEY` the analysis runs in **extractive** mode (clearly labelled in the UI); a
 rejected key shows "The Anthropic API key was rejected" on the grid instead of results.
 

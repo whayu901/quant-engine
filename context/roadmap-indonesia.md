@@ -140,7 +140,7 @@ Sliced so each step is usable on its own:
 | 1b · Meet / Zoom import | Google Meet + Drive API, Zoom Cloud Recording API, OAuth per user → recordings land as interviews | ⏳ needs a Google Cloud project + Zoom app — what to create: [[integrations-setup]] |
 | **1c · Analysis grid** | New `analysis` module (MVVM). Grid = participants × research questions over chosen interviews; one Claude call per interview, cells cite **turn ids** and quotes are read back from the transcript (never generated). Researcher turns are context only. Offline **extractive** mode (keyword + light Indonesian stemming) when no key. Edit questions / re-run / delete; progress polling. | ✅ 2026-12-01 (extractive verified in browser; Claude path unit-tested with a fake client, not yet against the live API) |
 | **1d · Evidence + content analysis** | Question-by-question synthesis with coverage ("5 of 7 participants"), key points with quotes, **evidence drawer**, "Open" jumps to the highlighted turn in the transcript, **.docx export**. Reuses `content_analysis_reports`. | ✅ 2026-12-01 |
-| 1e · Chat | Thought-partner chat over the project (RAG), answers cite turns | ⏳ needs a valid `ANTHROPIC_API_KEY` |
+| **1e · Chat** | New `chat` module (MVVM). Personal chats per project; no embeddings — the whole project corpus goes to Claude in a **cached** system block (keyword pre-filter only for huge projects); answers carry `[n]` markers resolved to verbatim turns (evidence drawer). Extractive fallback lists the best-matching participant turns. | ✅ 2026-12-01 (extractive verified in browser; Claude path unit-tested — the live API call reached Anthropic but the account has **no credits**) |
 
 ## Phases
 

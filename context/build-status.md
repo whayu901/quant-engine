@@ -6,6 +6,15 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase 1e — project chat — 2026-12-01 (branch)
+
+Project → **Chat** tab: ask questions about all interviews; answers cite turns with `[n]`
+markers that open the quote. Live API check: the key in `.env` is accepted but the Anthropic
+account has **no credits**, so grids/chat show "The Anthropic account has no credits left" until
+credits are added (Console → Plans & Billing). Tests: 394 passed.
+Since 2026-12-01 the repo folder itself is on `feat/direction-b-foundation` (no worktrees) and
+the Docker demo stack runs it (migration `b1a0c0d1e2f3` applied, QC demo data intact).
+
 ## Phase 1c + 1d — analysis grid & content analysis — 2026-12-01 (branch)
 
 Project → **Analysis** tab → new grid (name + research questions + interviews) → grid of

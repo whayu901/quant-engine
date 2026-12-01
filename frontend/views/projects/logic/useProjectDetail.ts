@@ -62,7 +62,9 @@ export function useProjectDetail() {
     isLoading: project.isLoading || transcripts.isLoading,
     error: (project.error || transcripts.error) as Error | null,
     tab,
-    setTab: (t: ProjectTab) => router.replace(`/projects/${projectId}${t === 'analysis' ? '?tab=analysis' : ''}`),
+    setTab: (t: ProjectTab | 'chat') => (t === 'chat'
+      ? router.push(`/projects/${projectId}/chat`)
+      : router.replace(`/projects/${projectId}${t === 'analysis' ? '?tab=analysis' : ''}`)),
     grids: grids.data ?? [],
     gridsLoading: grids.isLoading,
     readyInterviews,

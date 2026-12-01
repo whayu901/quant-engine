@@ -29,7 +29,7 @@ def _questions(texts: list[str]) -> list[dict]:
     return [{"id": f"q{i}", "text": t} for i, t in enumerate(texts, start=1)]
 
 
-class _Citations:
+class Citations:
     """Resolves "transcript_id:idx" keys to verbatim turns (+ current speaker labels)."""
 
     def __init__(self, transcripts: dict[str, models.Transcript]):
@@ -127,7 +127,7 @@ class AnalysisService:
 
     def get(self, grid_id: str) -> GridDetailOut:
         g = self._grid(grid_id)
-        cites = _Citations(self.repo.transcripts_by_id((g.config or {}).get("transcript_ids", [])))
+        cites = Citations(self.repo.transcripts_by_id((g.config or {}).get("transcript_ids", [])))
         cells = [CellOut(participant_id=c.row_id, question_id=c.column_id,
                          status=(c.meta_data or {}).get("status", "not_discussed"),
                          summary=c.summary or "", citations=cites.resolve((c.meta_data or {}).get("citations")))
@@ -178,7 +178,7 @@ class AnalysisService:
         if not r:
             return ReportOut(grid_id=g.id, grid_name=g.name, status=summary.status,
                              mode=summary.mode, model=summary.model)
-        cites = _Citations(self.repo.transcripts_by_id((g.config or {}).get("transcript_ids", [])))
+        cites = Citations(self.repo.transcripts_by_id((g.config or {}).get("transcript_ids", [])))
         stats = r.statistics or {}
         by_q = {f["question_id"]: f for f in (r.key_findings or [])}
         questions = []

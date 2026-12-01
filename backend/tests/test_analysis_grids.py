@@ -212,6 +212,27 @@ class TestGridsApi:
         g = client.get(f"/grids/{gid}", headers=researcher_headers).json()
         assert g["status"] == "error" and "declined" in g["error"]
 
+    def test_no_credits_error_is_readable(self, client, researcher_headers, test_project, eager_tasks, monkeypatch):
+        import anthropic
+        import httpx
+        from app.modules.analysis import engine
+
+        req = httpx.Request("POST", "https://api.anthropic.com/v1/messages")
+        body = {"type": "error", "error": {"type": "invalid_request_error",
+                "message": "Your credit balance is too low to access the Anthropic API."}}
+        err = anthropic.BadRequestError("Error code: 400", response=httpx.Response(400, request=req, json=body),
+                                        body=body)
+
+        class Broke(engine.ExtractiveAnalyst):
+            def analyze_interview(self, doc, questions):
+                raise err
+
+        monkeypatch.setattr(engine, "analyst_for", lambda *a: Broke())
+        _paste(client, researcher_headers, test_project.id)
+        gid = _grid(client, researcher_headers, test_project.id).json()["id"]
+        g = client.get(f"/grids/{gid}", headers=researcher_headers).json()
+        assert g["status"] == "error" and "no credits left" in g["error"]
+
     def test_viewer_reads_but_cannot_create(self, client, researcher_headers, viewer_headers, test_project,
                                             eager_tasks, extractive):
         _paste(client, researcher_headers, test_project.id)

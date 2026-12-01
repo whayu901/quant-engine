@@ -51,6 +51,15 @@ def _friendly_error(exc: Exception) -> str:
             return "Rate limited by the Anthropic API. Try running the analysis again in a minute."
         if isinstance(exc, anthropic.APIConnectionError):
             return "Could not reach the Anthropic API (network)."
+        if isinstance(exc, anthropic.BadRequestError):
+            msg = getattr(exc, "message", "") or str(exc)
+            body = getattr(exc, "body", None)
+            if isinstance(body, dict):
+                msg = (body.get("error") or {}).get("message") or msg
+            if "credit balance" in msg.lower():
+                return ("The Anthropic account has no credits left. Add credits in the Anthropic "
+                        "Console (Plans & Billing), then run the analysis again.")
+            return f"The Anthropic API rejected the request: {msg[:300]}"
     except ImportError:
         pass
     if isinstance(exc, AnalystError):

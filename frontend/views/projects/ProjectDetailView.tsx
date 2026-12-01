@@ -43,6 +43,7 @@ export function ProjectDetailView() {
       <Tabs value={vm.tab} onChange={(_e, t) => vm.setTab(t)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
         <Tab value="interviews" label={`Interviews (${vm.transcripts.length})`} />
         <Tab value="analysis" label={`Analysis (${vm.grids.length})`} />
+        <Tab value="chat" label="Chat" />
       </Tabs>
 
       {vm.tab === 'analysis' && (

@@ -42,7 +42,8 @@ Errors: services raise `app.core.exceptions.*` (`ResourceNotFoundException` → 
 for form errors; the response keeps the `{"detail": {"message", "field"}}` shape.
 
 **Migrated so far:** auth, projects, transcripts, analysis (new grids + content analysis),
-fieldwork_qc. **Still legacy** (`app/routers/*`, `models_phaseN.py`, `schemas_phaseN.py`): the old
+chat (project thought-partner; the legacy `/api/v1/chat/*` router with OpenAI embeddings and a
+retired Claude model is unused by the UI), fieldwork_qc. **Still legacy** (`app/routers/*`, `models_phaseN.py`, `schemas_phaseN.py`): the old
 `/api/v1/analysis/*` endpoints (mock-only grid in `app/analysis_grid.py`, not used by the UI —
 remove once nothing calls them), chat, clips, quantitative, collaboration, admin, usage, websocket,
 multimodal.
