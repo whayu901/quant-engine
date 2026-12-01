@@ -15,6 +15,7 @@ page. Claude Code reads it every session; humans can edit it in Obsidian.
 ## How the code works
 - [[architecture]] — stack, backend MVVM modules, frontend page/view/logic, errors, tests
 - [[fieldwork-qc]] — the Fieldwork QC module: detectors, scoring, code map, test dataset
+- [[integrations-setup]] — where secrets go (`.env` only), AI keys, Google Meet / Zoom credentials
 
 ## Reference
 - [[glossary]] — Kadence / market-research terms

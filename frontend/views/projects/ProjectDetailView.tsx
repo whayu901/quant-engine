@@ -2,18 +2,20 @@
 
 import {
   Alert, Box, Breadcrumbs, Button, Dialog, DialogActions, DialogContent, DialogContentText,
-  DialogTitle, IconButton, Link as MuiLink, Paper, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, Tooltip, Typography,
+  DialogTitle, IconButton, Link as MuiLink, Paper, Tab, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Tabs, Tooltip, Typography,
 } from '@mui/material';
 import { Add, DeleteOutline, Forum, GraphicEq, Refresh, Notes } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { AddInterviewDialog } from '@/components/moleculs/transcripts/AddInterviewDialog';
+import { GridFormDialog } from '@/components/moleculs/analysis/GridFormDialog';
+import { AnalysisSection } from '@/components/sections/projects/AnalysisSection';
 import { TranscriptStatusChip } from '@/components/moleculs/transcripts/TranscriptStatusChip';
 import { useProjectDetail } from './logic/useProjectDetail';
 
 export function ProjectDetailView() {
   const vm = useProjectDetail();
-  const { addDialog, deletion } = vm;
+  const { addDialog, deletion, gridDialog } = vm;
 
   if (vm.isLoading) return <AppShell><PageLoader /></AppShell>;
   if (vm.error || !vm.project) {
@@ -32,8 +34,23 @@ export function ProjectDetailView() {
           <Typography variant="h4" sx={{ fontWeight: 700, mb: 0.5 }}>{vm.project.name}</Typography>
           {vm.project.description && <Typography color="text.secondary">{vm.project.description}</Typography>}
         </Box>
-        <Button variant="contained" startIcon={<Add />} onClick={addDialog.openDialog}>Add interview</Button>
+        {vm.tab === 'interviews'
+          ? <Button variant="contained" startIcon={<Add />} onClick={addDialog.openDialog}>Add interview</Button>
+          : <Button variant="contained" startIcon={<Add />} onClick={gridDialog.openDialog}
+                    disabled={vm.readyInterviews.length === 0}>New analysis grid</Button>}
       </Box>
+
+      <Tabs value={vm.tab} onChange={(_e, t) => vm.setTab(t)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
+        <Tab value="interviews" label={`Interviews (${vm.transcripts.length})`} />
+        <Tab value="analysis" label={`Analysis (${vm.grids.length})`} />
+      </Tabs>
+
+      {vm.tab === 'analysis' && (
+        <AnalysisSection grids={vm.grids} loading={vm.gridsLoading} readyInterviewCount={vm.readyInterviews.length}
+                         onNew={gridDialog.openDialog} onOpen={vm.openGrid} />
+      )}
+
+      {vm.tab === 'interviews' && (<>
 
       {vm.transcribingCount > 0 && (
         <Alert severity="info" sx={{ mb: 2 }}>
@@ -101,6 +118,10 @@ export function ProjectDetailView() {
           <Notes fontSize="inherit" /> Text transcripts: “NAME: …” lines become speaker turns
         </Typography>
       </Box>
+      </>)}
+
+      <GridFormDialog open={gridDialog.open} mode="create" busy={gridDialog.busy} error={gridDialog.error}
+                      interviews={vm.readyInterviews} onClose={gridDialog.close} onSubmit={gridDialog.submit} />
 
       <AddInterviewDialog open={addDialog.open} busy={addDialog.busy} error={addDialog.error}
                           onClose={addDialog.close} onSubmit={addDialog.submit} />

@@ -1,5 +1,6 @@
+import { Suspense } from 'react';
 import { ProjectDetailView } from '@/views/projects/ProjectDetailView';
 
 export default function ProjectDetailPage() {
-  return <ProjectDetailView />;
+  return <Suspense><ProjectDetailView /></Suspense>;
 }

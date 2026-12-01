@@ -6,6 +6,16 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase 1c + 1d — analysis grid & content analysis — 2026-12-01 (branch)
+
+Project → **Analysis** tab → new grid (name + research questions + interviews) → grid of
+participants × questions with quoted evidence → evidence drawer → "Open" lands on the highlighted
+turn → **Content analysis** tab (per-question synthesis, coverage, key points) → **.docx export**.
+Found and replaced: the old "analysis grid" returned 4 hard-coded themes regardless of input.
+Also fixed: hydration mismatch on every protected page (`ProtectedRoute`). Tests: 382 passed.
+**Caveat:** without a valid `ANTHROPIC_API_KEY` results are extractive (labelled). The Claude path
+is unit-tested with a fake client but not yet run against the live API.
+
 ## Phase 1a — interviews in — 2026-12-01 (branch `feat/direction-b-foundation`)
 
 A researcher can now: create a project → add interviews (upload a recording, upload .txt/.docx,

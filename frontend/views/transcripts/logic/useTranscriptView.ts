@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useProject } from '@/store/queries/projects';
 import { useRecordingBlob, useSetSpeakerRoles, useTranscript } from '@/store/queries/transcripts';
 import { speakerColor } from '@/helpers/transcripts/format';
@@ -18,6 +18,9 @@ export function useTranscriptView() {
   const params = useParams();
   const projectId = String(params.projectId);
   const transcriptId = String(params.transcriptId);
+  // ?turn=<idx> — opened from a quote in an analysis: scroll to and highlight that turn.
+  const turnParam = useSearchParams().get('turn');
+  const focusIdx = turnParam != null && /^\d+$/.test(turnParam) ? Number(turnParam) : null;
 
   const project = useProject(projectId);
   const transcript = useTranscript(transcriptId);
@@ -96,6 +99,7 @@ export function useTranscriptView() {
     onPause: () => setPlaying(false),
     seek,
     activeIdx,
+    focusIdx,
     // speakers
     speakers,
     bySpeaker,

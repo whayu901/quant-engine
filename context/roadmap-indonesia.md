@@ -137,10 +137,10 @@ Sliced so each step is usable on its own:
 | Slice | Scope | Status |
 |---|---|---|
 | **1a · Interviews in** | Projects UI rebuilt (was calling a 404 endpoint); project detail with interview list; add interview by recording upload / .txt-.docx / paste; transcript viewer (recording playback, click-to-seek, active-turn highlight, search, participants-only filter); **speaker roles** researcher/participant + display names (CoLoop parity); pasted "NAME: text" transcripts split into turns; retry failed transcription; Deepgram `nova-2` for Bahasa Indonesia. Backend `transcripts` module migrated to MVVM. | ✅ 2026-12-01 (mock ASR — real Deepgram untested until a key is added) |
-| 1b · Meet / Zoom import | Google Meet + Drive API, Zoom Cloud Recording API, OAuth per user → recordings land as interviews | ⏳ needs a Google Cloud project + Zoom app |
-| 1c · Analysis grid UI | Questions × participants grid over a project's transcripts, cells cite verbatim | ⏳ |
-| 1d · Evidence + content analysis | Discussion-guide report with linked quotes; evidence panel | ⏳ |
-| 1e · Chat | Thought-partner chat over the project (RAG), answers cite turns | ⏳ needs `ANTHROPIC_API_KEY` for real answers |
+| 1b · Meet / Zoom import | Google Meet + Drive API, Zoom Cloud Recording API, OAuth per user → recordings land as interviews | ⏳ needs a Google Cloud project + Zoom app — what to create: [[integrations-setup]] |
+| **1c · Analysis grid** | New `analysis` module (MVVM). Grid = participants × research questions over chosen interviews; one Claude call per interview, cells cite **turn ids** and quotes are read back from the transcript (never generated). Researcher turns are context only. Offline **extractive** mode (keyword + light Indonesian stemming) when no key. Edit questions / re-run / delete; progress polling. | ✅ 2026-12-01 (extractive verified in browser; Claude path unit-tested with a fake client, not yet against the live API) |
+| **1d · Evidence + content analysis** | Question-by-question synthesis with coverage ("5 of 7 participants"), key points with quotes, **evidence drawer**, "Open" jumps to the highlighted turn in the transcript, **.docx export**. Reuses `content_analysis_reports`. | ✅ 2026-12-01 |
+| 1e · Chat | Thought-partner chat over the project (RAG), answers cite turns | ⏳ needs a valid `ANTHROPIC_API_KEY` |
 
 ## Phases
 

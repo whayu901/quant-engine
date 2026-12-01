@@ -16,7 +16,10 @@ class Settings(BaseSettings):
 
     # LLM
     anthropic_api_key: str = ""
-    model_name: str = "claude-sonnet-4-6"
+    model_name: str = "claude-sonnet-4-6"           # legacy 3-stage pipeline (app/llm.py)
+    # Analysis grid + content analysis (app/modules/analysis). Effort: low|medium|high|xhigh|max.
+    analysis_model: str = "claude-opus-5-5"
+    analysis_effort: str = "high"
     stage_max_tokens: int = 1800
 
     # SaaS plans / usage

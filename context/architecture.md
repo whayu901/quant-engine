@@ -41,9 +41,18 @@ Errors: services raise `app.core.exceptions.*` (`ResourceNotFoundException` → 
 `AuthenticationException` → 401, `AuthorizationException` → 403). Pass `details={"field": ...}`
 for form errors; the response keeps the `{"detail": {"message", "field"}}` shape.
 
-**Migrated so far:** auth, projects, transcripts, fieldwork_qc. **Still legacy** (`app/routers/*`,
-`models_phaseN.py`, `schemas_phaseN.py`): analysis, chat, clips, quantitative, collaboration,
-admin, usage, websocket, multimodal. Migrate one module per change, API paths
+**Migrated so far:** auth, projects, transcripts, analysis (new grids + content analysis),
+fieldwork_qc. **Still legacy** (`app/routers/*`, `models_phaseN.py`, `schemas_phaseN.py`): the old
+`/api/v1/analysis/*` endpoints (mock-only grid in `app/analysis_grid.py`, not used by the UI —
+remove once nothing calls them), chat, clips, quantitative, collaboration, admin, usage, websocket,
+multimodal.
+
+**LLM calls** (new code): `app/modules/analysis/engine.py → ClaudeAnalyst` — Anthropic SDK,
+`beta.messages.create` with structured JSON output (`output_config.format`), `effort` from
+`ANALYSIS_EFFORT`, model `ANALYSIS_MODEL` (default `claude-opus-5-5`), and server-side refusal
+fallbacks (`fallbacks="default"`, beta `server-side-fallback-2026-07-01`). Citations are validated
+against the transcript's own turn ids, so a model can't cite a turn that doesn't exist or belongs
+to someone else. The legacy pipeline in `app/llm.py` still uses `MODEL_NAME`. Migrate one module per change, API paths
 unchanged, test failure list unchanged or shorter.
 
 **Removed 2026-11-30:** the unused parallel "clean architecture" attempt (`app/core/{database,

@@ -1,21 +1,30 @@
 'use client';
 
 import { useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useProject } from '@/store/queries/projects';
 import {
   useAddInterview, useDeleteTranscript, useRetryTranscription, useTranscripts,
 } from '@/store/queries/transcripts';
+import { useCreateGrid, useGrids } from '@/store/queries/analysis';
 import type { AddInterviewInput } from '@/components/moleculs/transcripts/AddInterviewDialog';
+import type { GridFormValues } from '@/components/moleculs/analysis/GridFormDialog';
 import { isTranscribing, type Transcript } from '@/types/transcripts';
 
-/** All state + handlers for one project: its interviews and adding new ones. */
+export type ProjectTab = 'interviews' | 'analysis';
+
+/** All state + handlers for one project: interviews (add/list) and analysis grids. */
 export function useProjectDetail() {
   const router = useRouter();
   const projectId = String(useParams().projectId);
+  const searchParams = useSearchParams();
+  const tab: ProjectTab = searchParams.get('tab') === 'analysis' ? 'analysis' : 'interviews';
 
   const project = useProject(projectId);
   const transcripts = useTranscripts(projectId);
+  const grids = useGrids(projectId);
+  const createGrid = useCreateGrid(projectId);
+  const [gridDialogOpen, setGridDialogOpen] = useState(false);
   const add = useAddInterview(projectId);
   const retry = useRetryTranscription(projectId);
   const remove = useDeleteTranscript(projectId);
@@ -39,12 +48,33 @@ export function useProjectDetail() {
   };
 
   const items = transcripts.data ?? [];
+  const readyInterviews = items.filter((t) => t.transcription_status === 'done' || t.transcription_status === 'ready');
+
+  const submitGrid = (v: GridFormValues) =>
+    createGrid.mutate(
+      { name: v.name, questions: v.questions, transcript_ids: v.transcriptIds },
+      { onSuccess: (g) => { setGridDialogOpen(false); router.push(`/projects/${projectId}/grids/${g.id}`); } },
+    );
 
   return {
     projectId,
     project: project.data,
     isLoading: project.isLoading || transcripts.isLoading,
     error: (project.error || transcripts.error) as Error | null,
+    tab,
+    setTab: (t: ProjectTab) => router.replace(`/projects/${projectId}${t === 'analysis' ? '?tab=analysis' : ''}`),
+    grids: grids.data ?? [],
+    gridsLoading: grids.isLoading,
+    readyInterviews,
+    openGrid: (gridId: string) => router.push(`/projects/${projectId}/grids/${gridId}`),
+    gridDialog: {
+      open: gridDialogOpen,
+      openDialog: () => { createGrid.reset(); setGridDialogOpen(true); },
+      close: () => setGridDialogOpen(false),
+      submit: submitGrid,
+      busy: createGrid.isPending,
+      error: (createGrid.error as Error | null)?.message ?? null,
+    },
     transcripts: items,
     transcribingCount: items.filter(isTranscribing).length,
     goToProjects: () => router.push('/projects'),

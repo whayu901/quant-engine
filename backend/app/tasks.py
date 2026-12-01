@@ -315,6 +315,30 @@ def transcribe_media(transcript_id: str):
         db.close()
 
 
+@celery_app.task(name="run_analysis_grid")
+def run_analysis_grid(grid_id: str):
+    """Phase 1c/1d: analyse a grid's interviews (cells + content analysis).
+
+    Uses Claude when ANTHROPIC_API_KEY is set, otherwise the offline extractive analyst.
+    Failures are written to grid.config["error"] by the runner, never raised.
+    """
+    from .config import settings
+    from .models_phase2 import AnalysisGrid
+    from .modules.analysis.engine import analyst_for
+    from .modules.analysis.repository import AnalysisRepository
+    from .modules.analysis.runner import run_grid
+
+    db = SessionLocal()
+    try:
+        grid = db.get(AnalysisGrid, grid_id)
+        if not grid:
+            return
+        analyst = analyst_for(settings.anthropic_api_key, settings.analysis_model, settings.analysis_effort)
+        run_grid(AnalysisRepository(db, grid.org_id), grid_id, analyst)
+    finally:
+        db.close()
+
+
 @celery_app.task(name="run_analysis")
 def run_analysis(analysis_id: str):
     db = SessionLocal()

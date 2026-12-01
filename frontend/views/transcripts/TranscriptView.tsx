@@ -106,7 +106,7 @@ export function TranscriptView() {
                 </Typography>
                 <SegmentList segments={vm.segments} speakers={vm.bySpeaker} activeIdx={vm.activeIdx}
                              follow={vm.playing} canSeek={!!vm.recordingUrl} onSeek={vm.seek}
-                             highlight={vm.search} />
+                             highlight={vm.search} focusIdx={vm.focusIdx} />
               </>
             )}
           </CardContent></Card>
