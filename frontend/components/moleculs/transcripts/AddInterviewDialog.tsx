@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useParams } from 'next/navigation';
 import {
   Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem,
   Stack, Tab, Tabs, TextField, Typography,
 } from '@mui/material';
-import { Description, GraphicEq, UploadFile } from '@mui/icons-material';
+import { Description, GraphicEq, UploadFile, VideoCall } from '@mui/icons-material';
+import { ImportFromMeetingPanel } from '@/components/moleculs/integrations/ImportFromMeetingPanel';
 import { LANGUAGE_OPTIONS } from '@/helpers/transcripts/format';
 import type { InterviewMethod } from '@/types/transcripts';
 
@@ -22,13 +24,14 @@ interface Props {
   onSubmit: (input: AddInterviewInput) => void;
 }
 
-type Mode = 'recording' | 'text' | 'paste';
+type Mode = 'recording' | 'text' | 'paste' | 'import';
 
 const RECORDING_ACCEPT = 'audio/*,video/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm,.mkv';
 const TEXT_ACCEPT = '.txt,.docx';
 
 /** One dialog for every way an interview gets in: recording, transcript file, or paste. */
 export function AddInterviewDialog({ open, busy, error, onClose, onSubmit }: Props) {
+  const projectId = String(useParams().projectId ?? '');
   const [mode, setMode] = useState<Mode>('recording');
   const [method, setMethod] = useState<InterviewMethod>('FGD');
   const [language, setLanguage] = useState('id');
@@ -55,6 +58,7 @@ export function AddInterviewDialog({ open, busy, error, onClose, onSubmit }: Pro
         <Tab value="recording" icon={<GraphicEq />} iconPosition="start" label="Recording" />
         <Tab value="text" icon={<UploadFile />} iconPosition="start" label="Transcript file" />
         <Tab value="paste" icon={<Description />} iconPosition="start" label="Paste text" />
+        <Tab value="import" icon={<VideoCall />} iconPosition="start" label="Meet / Zoom" />
       </Tabs>
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>
@@ -65,7 +69,7 @@ export function AddInterviewDialog({ open, busy, error, onClose, onSubmit }: Pro
               <MenuItem value="IDI">IDI (in-depth interview)</MenuItem>
               <MenuItem value="other">Other</MenuItem>
             </TextField>
-            {mode === 'recording' && (
+            {(mode === 'recording' || mode === 'import') && (
               <TextField select label="Language" value={language} fullWidth
                          onChange={(e) => setLanguage(e.target.value)}>
                 {LANGUAGE_OPTIONS.map((o) => <MenuItem key={o.value || 'auto'} value={o.value}>{o.label}</MenuItem>)}
@@ -73,7 +77,9 @@ export function AddInterviewDialog({ open, busy, error, onClose, onSubmit }: Pro
             )}
           </Stack>
 
-          {mode !== 'paste' ? (
+          {mode === 'import' ? (
+            <ImportFromMeetingPanel projectId={projectId} method={method} language={language} onImported={onClose} />
+          ) : mode !== 'paste' ? (
             <Box sx={{ border: '1px dashed', borderColor: 'divider', borderRadius: 2, p: 3, textAlign: 'center' }}>
               <Button variant="outlined" component="label" disabled={busy}>
                 {file ? 'Choose another file' : 'Choose file'}
@@ -103,9 +109,11 @@ export function AddInterviewDialog({ open, busy, error, onClose, onSubmit }: Pro
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>Cancel</Button>
-        <Button variant="contained" onClick={submit} disabled={!canSubmit}>
-          {busy ? 'Uploading…' : mode === 'recording' ? 'Upload & transcribe' : 'Add'}
-        </Button>
+        {mode !== 'import' && (
+          <Button variant="contained" onClick={submit} disabled={!canSubmit}>
+            {busy ? 'Uploading…' : mode === 'recording' ? 'Upload & transcribe' : 'Add'}
+          </Button>
+        )}
       </DialogActions>
     </Dialog>
   );

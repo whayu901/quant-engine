@@ -16,6 +16,7 @@ celery==5.*
 redis
 psycopg2-binary
 python-docx
+python-pptx
 openpyxl
 httpx
 boto3

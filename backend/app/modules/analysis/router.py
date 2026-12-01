@@ -13,6 +13,7 @@ from .service import AnalysisService
 router = APIRouter(tags=["analysis-grids"])
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
 
 def _service(user: models.User, db: Session) -> AnalysisService:
@@ -72,4 +73,11 @@ def get_report(grid_id: str, svc: AnalysisService = Depends(reader_service)):
 def download_report(grid_id: str, svc: AnalysisService = Depends(reader_service)):
     data, filename = svc.report_docx(grid_id)
     return Response(content=data, media_type=DOCX,
+                    headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+@router.get("/grids/{grid_id}/report.pptx")
+def download_deck(grid_id: str, svc: AnalysisService = Depends(reader_service)):
+    data, filename = svc.report_pptx(grid_id)
+    return Response(content=data, media_type=PPTX,
                     headers={"Content-Disposition": f'attachment; filename="{filename}"'})

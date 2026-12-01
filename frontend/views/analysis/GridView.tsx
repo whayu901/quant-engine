@@ -2,10 +2,10 @@
 
 import {
   Alert, Box, Breadcrumbs, Button, ButtonBase, Card, CardContent, Chip, CircularProgress, Dialog,
-  DialogActions, DialogContent, DialogContentText, DialogTitle, LinearProgress, Link as MuiLink, Paper,
+  DialogActions, DialogContent, DialogContentText, DialogTitle, LinearProgress, Link as MuiLink, Menu, MenuItem, ListItemIcon, Paper,
   Stack, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Tabs, Typography,
 } from '@mui/material';
-import { DeleteOutline, Description, Download, Edit, FormatQuote, Refresh } from '@mui/icons-material';
+import { ArrowDropDown, DeleteOutline, Description, Download, Edit, FormatQuote, Refresh, Slideshow } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { GeminiDataWarning } from '@/components/moleculs/ai/AiModeChip';
 import { EvidenceDrawer } from '@/components/moleculs/analysis/EvidenceDrawer';
@@ -38,6 +38,21 @@ export function GridView() {
         </Stack>
         <Stack direction="row" spacing={1}>
           <Button startIcon={<Edit />} onClick={vm.edit.openDialog} disabled={vm.busy}>Edit questions</Button>
+          {g.status === 'done' && (
+            <>
+              <Button variant="outlined" disabled={vm.exporting}
+                      startIcon={vm.exporting ? <CircularProgress size={16} /> : <Download />} endIcon={<ArrowDropDown />}
+                      onClick={(e) => vm.exportMenu.open(e.currentTarget)}>Export</Button>
+              <Menu anchorEl={vm.exportMenu.anchor} open={!!vm.exportMenu.anchor} onClose={vm.exportMenu.close}>
+                <MenuItem onClick={() => vm.exportAs('docx')}>
+                  <ListItemIcon><Description fontSize="small" /></ListItemIcon>Word (.docx)
+                </MenuItem>
+                <MenuItem onClick={() => vm.exportAs('pptx')}>
+                  <ListItemIcon><Slideshow fontSize="small" /></ListItemIcon>PowerPoint (.pptx)
+                </MenuItem>
+              </Menu>
+            </>
+          )}
           <Button startIcon={<Refresh />} onClick={vm.rerun} disabled={vm.busy || vm.rerunning}>Re-run</Button>
           <Button color="error" startIcon={<DeleteOutline />} onClick={vm.deletion.ask}>Delete</Button>
         </Stack>
@@ -68,6 +83,7 @@ export function GridView() {
         </Alert>
       )}
       {g.status === 'done' && <GeminiDataWarning mode={g.mode} />}
+      {vm.exportError && <Alert severity="error" sx={{ mb: 3 }} onClose={vm.dismissExportError}>{vm.exportError}</Alert>}
       {vm.actionError && <Alert severity="error" sx={{ mb: 3 }}>{vm.actionError}</Alert>}
 
       <Tabs value={vm.tab} onChange={(_e, t) => vm.setTab(t)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
@@ -146,10 +162,7 @@ export function GridView() {
                 Question-by-question synthesis across {vm.report.participants} participants in {vm.report.interviews} interviews.
                 Click a point to see its quotes.
               </Typography>
-              <Button variant="outlined" startIcon={vm.exporting ? <CircularProgress size={16} /> : <Download />}
-                      onClick={vm.exportDocx} disabled={vm.exporting}>Export .docx</Button>
             </Stack>
-            {vm.exportError && <Alert severity="error">{vm.exportError}</Alert>}
             {vm.report.questions.map((q, i) => {
               const cov = q.coverage.total ? (100 * q.coverage.discussed) / q.coverage.total : 0;
               return (

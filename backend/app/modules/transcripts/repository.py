@@ -7,6 +7,7 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from ... import models
+from .models import ProjectPiiTerms, TranscriptTranslation
 
 
 class TranscriptRepository:
@@ -58,7 +59,46 @@ class TranscriptRepository:
         return self.db.query(Clip).filter(Clip.transcript_id == transcript_id).count()
 
     def delete(self, transcript: models.Transcript) -> None:
+        self.db.query(TranscriptTranslation).filter(
+            TranscriptTranslation.transcript_id == transcript.id).delete(synchronize_session=False)
         self.db.delete(transcript)
+
+    # --- privacy + translation ------------------------------------------------
+
+    def get_pii_terms(self, project_id: str) -> list[str]:
+        row = self.db.get(ProjectPiiTerms, project_id)
+        return list(row.terms or []) if row and row.org_id == self.org_id else []
+
+    def set_pii_terms(self, project_id: str, terms: list[str]) -> None:
+        row = self.db.get(ProjectPiiTerms, project_id)
+        if row is None:
+            self.db.add(ProjectPiiTerms(project_id=project_id, org_id=self.org_id, terms=terms))
+        else:
+            row.terms = terms
+
+    def get_translation(self, transcript_id: str, language: str) -> Optional[TranscriptTranslation]:
+        return (self.db.query(TranscriptTranslation)
+                .filter(TranscriptTranslation.org_id == self.org_id,
+                        TranscriptTranslation.transcript_id == transcript_id,
+                        TranscriptTranslation.language == language).first())
+
+    def list_translations(self, transcript_id: str) -> list[TranscriptTranslation]:
+        return (self.db.query(TranscriptTranslation)
+                .filter(TranscriptTranslation.org_id == self.org_id,
+                        TranscriptTranslation.transcript_id == transcript_id)
+                .order_by(TranscriptTranslation.language).all())
+
+    def reset_translation(self, transcript_id: str, language: str) -> TranscriptTranslation:
+        """Create the row, or wipe the existing one, ready for a (re)run."""
+        row = self.get_translation(transcript_id, language)
+        if row is None:
+            row = TranscriptTranslation(org_id=self.org_id, transcript_id=transcript_id, language=language)
+            self.db.add(row)
+        row.status, row.segments, row.error = "pending", [], ""
+        row.mode = row.model = None
+        row.masked, row.progress_done, row.progress_total, row.tokens = False, 0, 0, 0
+        self.db.flush()
+        return row
 
     def commit(self) -> None:
         self.db.commit()

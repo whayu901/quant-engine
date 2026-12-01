@@ -16,5 +16,5 @@ celery_app = Celery("qual_engine", broker=settings.redis_url, backend=settings.r
 celery_app.conf.update(
     task_always_eager=settings.celery_task_always_eager,
     task_eager_propagates=True,
-    include=["app.tasks"],
+    include=["app.tasks", "app.modules.integrations.tasks"],
 )

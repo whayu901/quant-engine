@@ -9,6 +9,7 @@ import { Add, DeleteOutline, Forum, GraphicEq, Refresh, Notes } from '@mui/icons
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { AddInterviewDialog } from '@/components/moleculs/transcripts/AddInterviewDialog';
 import { GridFormDialog } from '@/components/moleculs/analysis/GridFormDialog';
+import { ClipsTab } from '@/views/clips/ClipsTab';
 import { AnalysisSection } from '@/components/sections/projects/AnalysisSection';
 import { TranscriptStatusChip } from '@/components/moleculs/transcripts/TranscriptStatusChip';
 import { useProjectDetail } from './logic/useProjectDetail';
@@ -36,13 +37,16 @@ export function ProjectDetailView() {
         </Box>
         {vm.tab === 'interviews'
           ? <Button variant="contained" startIcon={<Add />} onClick={addDialog.openDialog}>Add interview</Button>
-          : <Button variant="contained" startIcon={<Add />} onClick={gridDialog.openDialog}
-                    disabled={vm.readyInterviews.length === 0}>New analysis grid</Button>}
+          : vm.tab === 'analysis'
+            ? <Button variant="contained" startIcon={<Add />} onClick={gridDialog.openDialog}
+                      disabled={vm.readyInterviews.length === 0}>New analysis grid</Button>
+            : null}
       </Box>
 
       <Tabs value={vm.tab} onChange={(_e, t) => vm.setTab(t)} sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}>
         <Tab value="interviews" label={`Interviews (${vm.transcripts.length})`} />
         <Tab value="analysis" label={`Analysis (${vm.grids.length})`} />
+        <Tab value="clips" label="Clips" />
         <Tab value="chat" label="Chat" />
       </Tabs>
 
@@ -50,6 +54,8 @@ export function ProjectDetailView() {
         <AnalysisSection grids={vm.grids} loading={vm.gridsLoading} readyInterviewCount={vm.readyInterviews.length}
                          onNew={gridDialog.openDialog} onOpen={vm.openGrid} />
       )}
+
+      {vm.tab === 'clips' && <ClipsTab projectId={vm.projectId} />}
 
       {vm.tab === 'interviews' && (<>
 

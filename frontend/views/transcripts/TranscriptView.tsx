@@ -1,12 +1,14 @@
 'use client';
 
 import {
-  Alert, Box, Breadcrumbs, Card, CardContent, Chip, CircularProgress, FormControlLabel,
+  Alert, Box, Breadcrumbs, Button, Card, CardContent, Chip, CircularProgress, FormControlLabel,
   InputAdornment, Link as MuiLink, Stack, Switch, TextField, Typography,
 } from '@mui/material';
-import { Search } from '@mui/icons-material';
+import { ContentCut, Search } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
+import { SaveClipDialog } from '@/components/moleculs/clips/SaveClipDialog';
 import { SegmentList } from '@/components/moleculs/transcripts/SegmentList';
+import { TranscriptVariantToggle } from '@/components/moleculs/transcripts/TranscriptVariantToggle';
 import { SpeakerPanel } from '@/components/moleculs/transcripts/SpeakerPanel';
 import { TranscriptStatusChip } from '@/components/moleculs/transcripts/TranscriptStatusChip';
 import { formatTime } from '@/helpers/transcripts/format';
@@ -99,19 +101,41 @@ export function TranscriptView() {
                                     control={<Switch checked={vm.participantsOnly}
                                                      onChange={(e) => vm.setParticipantsOnly(e.target.checked)} />} />
                 </Stack>
+                <Box sx={{ mb: 1.5 }}><TranscriptVariantToggle variants={vm.variants} /></Box>
+                {/* Toolbar row: clip actions. */}
+                {vm.canClip && (
+                  <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1, minHeight: 36 }}>
+                    {vm.selection ? (
+                      <>
+                        <Button size="small" variant="contained" startIcon={<ContentCut />} onClick={vm.openSaveClip}>
+                          Save clip ({vm.selectedCount} turn{vm.selectedCount === 1 ? '' : 's'})
+                        </Button>
+                        <Button size="small" onClick={vm.clearSelection}>Clear</Button>
+                      </>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary">
+                        Tick one or more consecutive turns (Shift-click for a range) to save them as a clip.
+                      </Typography>
+                    )}
+                  </Stack>
+                )}
                 <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
                   {vm.segments.length === vm.totalSegments
                     ? `${vm.totalSegments} turns`
                     : `${vm.segments.length} of ${vm.totalSegments} turns`}
                 </Typography>
-                <SegmentList segments={vm.segments} speakers={vm.bySpeaker} activeIdx={vm.activeIdx}
+                <SegmentList segments={vm.segments} speakers={vm.shownBySpeaker} activeIdx={vm.activeIdx}
                              follow={vm.playing} canSeek={!!vm.recordingUrl} onSeek={vm.seek}
-                             highlight={vm.search} focusIdx={vm.focusIdx} />
+                             highlight={vm.search} focusIdx={vm.focusIdx}
+                             selection={vm.canClip ? vm.selection : undefined}
+                             onToggleTurn={vm.canClip ? vm.toggleTurn : undefined}
+                             clipMarks={vm.clipMarks} />
               </>
             )}
           </CardContent></Card>
         </Box>
       )}
+      <SaveClipDialog saver={vm.saver} />
     </AppShell>
   );
 }

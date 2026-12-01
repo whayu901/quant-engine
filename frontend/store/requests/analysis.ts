@@ -36,4 +36,9 @@ export const analysisRequests = {
   reportDocx(gridId: string) {
     return apiClient.get<Blob>(`/grids/${gridId}/report.docx`, { responseType: 'blob' });
   },
+
+  /** PowerPoint deck (grid + content analysis); fetched as a Blob like the .docx. */
+  reportPptx(gridId: string) {
+    return apiClient.get<Blob>(`/grids/${gridId}/report.pptx`, { responseType: 'blob' });
+  },
 };

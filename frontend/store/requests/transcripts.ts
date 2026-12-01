@@ -2,7 +2,8 @@
 
 import { apiClient } from '@/lib/api-client';
 import type {
-  InterviewMethod, SpeakerRolesPayload, Transcript, TranscriptDetail,
+  InterviewMethod, MaskedTranscript, SpeakerRolesPayload, Transcript, TranscriptDetail, TranscriptLanguage,
+  Translation, TranslationDetail,
 } from '@/types/transcripts';
 
 const multipart = { headers: { 'Content-Type': 'multipart/form-data' } };
@@ -54,5 +55,23 @@ export const transcriptsRequests = {
    *  (an <audio src> can't send auth headers) and played from an object URL. */
   recordingBlob(transcriptId: string) {
     return apiClient.get<Blob>(`/transcripts/${transcriptId}/media`, { responseType: 'blob' });
+  },
+
+  /** Segments with PII replaced by placeholders + counts per type (any role). */
+  masked(transcriptId: string) {
+    return apiClient.get<MaskedTranscript>(`/transcripts/${transcriptId}/masked`);
+  },
+
+  translations(transcriptId: string) {
+    return apiClient.get<Translation[]>(`/transcripts/${transcriptId}/translations`);
+  },
+
+  translation(transcriptId: string, language: TranscriptLanguage) {
+    return apiClient.get<TranslationDetail>(`/transcripts/${transcriptId}/translations/${language}`);
+  },
+
+  /** Queue a translation job (400 when no AI provider is configured). */
+  requestTranslation(transcriptId: string, target: TranscriptLanguage) {
+    return apiClient.post<Translation>(`/transcripts/${transcriptId}/translations`, { target });
   },
 };

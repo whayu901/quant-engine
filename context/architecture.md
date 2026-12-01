@@ -48,6 +48,10 @@ retired Claude model is unused by the UI), fieldwork_qc. **Still legacy** (`app/
 remove once nothing calls them), chat, clips, quantitative, collaboration, admin, usage, websocket,
 multimodal.
 
+**New modules (Direction B):** `integrations` (Meet/Zoom OAuth + import, `RecordingProvider`),
+`clips` (clips + reels, ffmpeg cut/render), `transcripts/pii.py` (UU PDP masking, applied before
+every LLM call via `analysis/runner.build_docs`) and `transcripts/translation.py`.
+
 **LLM calls** (new code): `app/core/llm_providers.py` is the provider switch (`LLM_PROVIDER`).
 `llm_for(settings, purpose)` returns a `JsonLLM` — `GeminiJSON` (google-genai,
 `response_json_schema`, retries 429 for analysis) or `ClaudeJSON` (Anthropic

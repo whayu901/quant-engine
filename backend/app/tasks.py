@@ -534,3 +534,26 @@ def process_reel_compilation(reel_id: str, job_id: str):
         db.commit()
     finally:
         db.close()
+
+
+@celery_app.task(name="render_reel")
+def render_reel(reel_id: str):
+    """Render a highlight reel (modules/clips) to one MP4: title card + each clip in order."""
+    from .modules.clips.render import run_reel_render
+    db = SessionLocal()
+    try:
+        run_reel_render(db, reel_id)
+    finally:
+        db.close()
+
+
+@celery_app.task(name="translate_transcript")
+def translate_transcript(translation_id: str):
+    """Translate a transcript Bahasa Indonesia <-> English, in batches, keeping turn idx alignment.
+    PII is masked first when settings.mask_pii_for_ai is on. Failures are stored on the row."""
+    from .modules.transcripts.translation import run_translation
+    db = SessionLocal()
+    try:
+        run_translation(db, translation_id)
+    finally:
+        db.close()

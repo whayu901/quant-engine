@@ -35,6 +35,13 @@ class Clip(Base):
     # Associated segments
     segment_ids = Column(JSON, default=list)  # List of TranscriptSegment IDs
 
+    # Phase 2 (modules/clips): the verbatim quote and where it sits in the transcript.
+    # A clip with no source_media_id is a text-only "quote clip" (times are 0).
+    quote_text = Column(Text)
+    speakers = Column(JSON, default=list)   # raw speaker names covered, in order
+    start_idx = Column(Integer)             # first / last transcript turn (segment idx)
+    end_idx = Column(Integer)
+
     # Media information
     source_media_id = Column(String(36), ForeignKey("media_assets.id"))
     clip_media_id = Column(String(36), ForeignKey("media_assets.id"))  # Generated clip file

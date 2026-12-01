@@ -24,6 +24,7 @@ from app import models_phase4  # noqa: F401
 from app import models_phase5  # noqa: F401
 from app import models_enterprise  # noqa: F401
 from app.modules.fieldwork_qc import models as _fieldwork_models  # noqa: F401
+from app.modules.transcripts import models as _transcript_models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

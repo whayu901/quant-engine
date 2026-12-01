@@ -137,10 +137,22 @@ Sliced so each step is usable on its own:
 | Slice | Scope | Status |
 |---|---|---|
 | **1a · Interviews in** | Projects UI rebuilt (was calling a 404 endpoint); project detail with interview list; add interview by recording upload / .txt-.docx / paste; transcript viewer (recording playback, click-to-seek, active-turn highlight, search, participants-only filter); **speaker roles** researcher/participant + display names (CoLoop parity); pasted "NAME: text" transcripts split into turns; retry failed transcription; Deepgram `nova-2` for Bahasa Indonesia. Backend `transcripts` module migrated to MVVM. | ✅ 2026-12-01 (mock ASR — real Deepgram untested until a key is added) |
-| 1b · Meet / Zoom import | Google Meet + Drive API, Zoom Cloud Recording API, OAuth per user → recordings land as interviews | ⏳ needs a Google Cloud project + Zoom app — what to create: [[integrations-setup]] |
+| **1b · Meet / Zoom import** | `integrations` module: per-user OAuth (Google Meet REST v2 + Drive, Zoom Cloud Recording), tokens encrypted at rest, recent recordings list, import as **recording** (downloaded → our Bahasa transcription) or as the **Meet/Zoom transcript** (speaker turns). Settings → Connections; Add interview → "Meet / Zoom" tab. `RecordingProvider` interface so a Recall.ai bot can slot in later. | ✅ code 2026-12-01 (fakes only — needs `GOOGLE_CLIENT_ID`/`ZOOM_CLIENT_ID` to test live: [[integrations-setup]]) |
 | **1c · Analysis grid** | New `analysis` module (MVVM). Grid = participants × research questions over chosen interviews; one Claude call per interview, cells cite **turn ids** and quotes are read back from the transcript (never generated). Researcher turns are context only. Offline **extractive** mode (keyword + light Indonesian stemming) when no key. Edit questions / re-run / delete; progress polling. | ✅ 2026-12-01 (extractive verified in browser; Claude path unit-tested with a fake client, not yet against the live API) |
 | **1d · Evidence + content analysis** | Question-by-question synthesis with coverage ("5 of 7 participants"), key points with quotes, **evidence drawer**, "Open" jumps to the highlighted turn in the transcript, **.docx export**. Reuses `content_analysis_reports`. | ✅ 2026-12-01 |
 | **1e · Chat** | New `chat` module (MVVM). Personal chats per project; no embeddings — the whole project corpus goes to Claude in a **cached** system block (keyword pre-filter only for huge projects); answers carry `[n]` markers resolved to verbatim turns (evidence drawer). Extractive fallback lists the best-matching participant turns. | ✅ 2026-12-01 (extractive verified in browser; Claude path unit-tested — the live API call reached Anthropic but the account has **no credits**) |
+
+## Phase 2 progress — deliverables
+
+| Slice | Scope | Status |
+|---|---|---|
+| **2a · PowerPoint export** | `GET /grids/{id}/report.pptx`: 16:9 deck (title, agenda, per-question summary + verbatim "voices", participant × question table split across slides, method appendix). Export menu Word / PowerPoint. | ✅ 2026-12-01 (content checked; visual check in PowerPoint/Keynote still to do) |
+| **2b · Clips & highlight reels** | `clips` module: clip from transcript turns or an evidence quote (text-only "quote clips" for transcripts without media), ffmpeg cut on demand + cached, Clips tab, reels (order, preview in browser, render to MP4 with title/quote cards). | ✅ 2026-12-01 (render verified in Docker with a quote clip; video clips tested with ffmpeg fixtures) |
+| **2c · PII masking (UU PDP)** | Deterministic detectors (name/honorific, phone, email, NIK, NPWP, card, bank account, address, plate, DOB, project terms) → consistent placeholders. Masked transcript view + PII summary; **masked before any AI call** (`MASK_PII_FOR_AI`, default on) while UI quotes stay verbatim. | ✅ 2026-12-01 |
+| **2d · Translation ID↔EN** | Batch translation through the active LLM provider, aligned by turn; Original / Masked / English toggle in the transcript viewer. | ✅ 2026-12-01 (verified live with Gemini) |
+| 2e · Concept testing UI | Backend exists (mock LLM); UI still missing. | ⏳ next |
+
+Follow-ups noticed: reels and exports show unmasked text (add a "mask PII" option for client deliverables); the seeded demo interview's recording file doesn't exist (player shows 404).
 
 ## Phases
 

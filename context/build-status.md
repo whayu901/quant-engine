@@ -6,6 +6,15 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase 1b + 2a–2d — 2026-12-01 (branch, built by 4 parallel agents, integrated + verified)
+
+- **1b Meet/Zoom import** (`app/modules/integrations/`): OAuth connect per user, recordings list, import recording or transcript. Tested with fakes only (40 tests); live test needs Google/Zoom app credentials.
+- **2a PPTX export** of grids (`analysis/pptx_export.py`).
+- **2b Clips & reels** (`app/modules/clips/`, new routes; legacy `/api/v1` clips router still mounted for share links/templates). Docker runtime image now has `fonts-dejavu-core` for title cards.
+- **2c PII masking** (`transcripts/pii.py`) wired into `analysis/runner.build_docs`, so grid, content analysis and chat send masked text to the LLM.
+- **2d Translation** (`transcripts/translation.py`, Celery `translate_transcript`).
+- Migrations `c1a1b2c3d4e5`, `c3c3d4e5f6a7`, `c4d4e5f6a7b8` merged by `c5e5f6a7b8c9` (applied on Postgres). Tests: 549 passed.
+
 ## LLM provider switch — 2026-12-01 (branch)
 
 `LLM_PROVIDER=gemini | anthropic` (`app/core/llm_providers.py`). Gemini (`gemini-2.5-flash`, free

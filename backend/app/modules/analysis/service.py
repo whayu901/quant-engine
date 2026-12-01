@@ -236,3 +236,19 @@ class AnalysisService:
         doc.save(buf)
         safe = re.sub(r"[^A-Za-z0-9._-]+", "_", rep.grid_name).strip("_") or "analysis"
         return buf.getvalue(), f"content-analysis-{safe}.docx"
+
+    def report_pptx(self, grid_id: str) -> tuple[bytes, str]:
+        """The grid + content analysis as a 16:9 PowerPoint deck (Kadence delivers in PPT)."""
+        from .pptx_export import build_deck
+
+        g = self._grid(grid_id)
+        if self._summary(g).status != "done":
+            raise BusinessRuleViolationException(
+                "report_not_ready", "The analysis isn't finished yet. Wait for the run to complete, then export.")
+        rep = self.report(grid_id)
+        if not rep.questions:
+            raise BusinessRuleViolationException("report_not_ready", "Run the analysis first")
+        project = self.repo.get_project(g.project_id)
+        data = build_deck(self.get(grid_id), rep, project.name if project else "")
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", rep.grid_name).strip("_") or "analysis"
+        return data, f"content-analysis-{safe}.pptx"

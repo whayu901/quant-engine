@@ -15,15 +15,21 @@ from typing import Optional
 from ... import models
 from ...core.exceptions import (
     BusinessRuleViolationException,
+    ConflictException,
     PayloadTooLargeException,
     ResourceNotFoundException,
     ValidationException,
 )
 from ...schemas import SegmentOut, TranscriptIn, TranscriptOut
+from . import pii, translation
 from ...storage import storage
 from .dialogue import parse_dialogue, summarize_speakers
 from .repository import TranscriptRepository
-from .schemas import MediaInfoOut, SpeakerRolesIn, TranscriptDetailOut
+from .schemas import (
+    MaskedSegmentOut, MaskedTranscriptOut, MediaInfoOut, PiiFindingOut, PiiReportOut, PiiSummaryOut,
+    PiiTermsOut, SpeakerRolesIn, TranscriptDetailOut, TranslatedSegmentOut, TranslationDetailOut,
+    TranslationOut,
+)
 
 MAX_MEDIA_BYTES = 500 * 1024 * 1024   # 500 MB
 MAX_TEXT_BYTES = 10 * 1024 * 1024     # 10 MB
@@ -198,3 +204,100 @@ class TranscriptService:
         self.repo.delete(t)
         self.repo.commit()
         return {"deleted": transcript_id}
+
+    # --- PII masking (UU PDP) --------------------------------------------------------
+
+    def _pii_context(self, t: models.Transcript) -> pii.PiiContext:
+        return pii.PiiContext.from_transcript(t, self.repo.get_pii_terms(t.project_id))
+
+    def _scan(self, t: models.Transcript) -> tuple[pii.PiiContext, list[pii.TurnScan]]:
+        ctx = self._pii_context(t)
+        turns = [{"idx": s.idx, "text": s.text or ""} for s in t.segments]
+        return ctx, pii.scan_turns(turns, ctx)
+
+    def pii_report(self, transcript_id: str) -> PiiReportOut:
+        """What would be masked, per segment. Shows the original text: researchers/admins only."""
+        t = self._transcript(transcript_id)
+        ctx, scans = self._scan(t)
+        findings, flat = [], []
+        for sc in scans:
+            for f in sc.result.findings:
+                flat.append(f)
+                findings.append(PiiFindingOut(segment_idx=sc.idx, type=f.type, start=f.start, end=f.end,
+                                              original=f.original, placeholder=f.placeholder))
+        if not t.segments and (t.content or "").strip():
+            for f in pii.mask_text(t.content, ctx).findings:
+                flat.append(f)
+                findings.append(PiiFindingOut(type=f.type, start=f.start, end=f.end,
+                                              original=f.original, placeholder=f.placeholder))
+        return PiiReportOut(transcript_id=t.id, summary=PiiSummaryOut(**pii.summarize(flat)),
+                            findings=findings)
+
+    def masked_view(self, transcript_id: str) -> MaskedTranscriptOut:
+        """The transcript as it can be shared: PII replaced by placeholders, speakers anonymised."""
+        t = self._transcript(transcript_id)
+        ctx, scans = self._scan(t)
+        flat = [f for sc in scans for f in sc.result.findings]
+        by_idx = {sc.idx: sc.result.text for sc in scans}
+        content = None
+        if not t.segments and (t.content or "").strip():
+            res = pii.mask_text(t.content, ctx)
+            content, flat = res.text, flat + res.findings
+        segments = [MaskedSegmentOut(idx=s.idx, speaker=ctx.speaker_labels.get(s.speaker or "Unknown", "Participant"),
+                                     start_sec=s.start_sec, end_sec=s.end_sec, text=by_idx[s.idx])
+                    for s in t.segments]
+        return MaskedTranscriptOut(transcript_id=t.id, segments=segments, speaker_labels=ctx.speaker_labels,
+                                   content=content, summary=PiiSummaryOut(**pii.summarize(flat)))
+
+    def get_pii_terms(self, project_id: str) -> PiiTermsOut:
+        self._project(project_id)
+        return PiiTermsOut(project_id=project_id, terms=self.repo.get_pii_terms(project_id))
+
+    def set_pii_terms(self, project_id: str, terms: list[str]) -> PiiTermsOut:
+        self._project(project_id)
+        clean: list[str] = []
+        for raw in terms:
+            term = " ".join((raw or "").split())
+            if not term:
+                continue
+            if len(term) > 120:
+                raise ValidationException("A term can be at most 120 characters", {"term": term[:40]})
+            if len(term) >= 2 and term.lower() not in {c.lower() for c in clean}:
+                clean.append(term)
+        self.repo.set_pii_terms(project_id, clean)
+        self.repo.commit()
+        return PiiTermsOut(project_id=project_id, terms=clean)
+
+    # --- translation ------------------------------------------------------------------
+
+    def request_translation(self, transcript_id: str, target: str) -> TranslationOut:
+        """Queue (or re-queue, overwriting) a translation into `target` ("en" | "id")."""
+        t = self._transcript(transcript_id)
+        if target not in translation.LANGUAGES:
+            raise ValidationException("Target must be 'en' or 'id'")
+        if not any((s.text or "").strip() for s in t.segments):
+            raise BusinessRuleViolationException(
+                "translation_no_segments", "This transcript has no speaker turns to translate yet")
+        if translation.llm_for(translation.settings, "analysis") is None:
+            raise BusinessRuleViolationException("translation_no_ai", translation.NEEDS_PROVIDER)
+        existing = self.repo.get_translation(t.id, target)
+        if existing and existing.status in ("pending", "running"):
+            raise ConflictException("A translation into this language is already running")
+        row = self.repo.reset_translation(t.id, target)
+        self.repo.commit()
+        _tasks().translate_transcript.delay(row.id)
+        self.repo.refresh(row)
+        return TranslationOut.model_validate(row)
+
+    def list_translations(self, transcript_id: str) -> list[TranslationOut]:
+        self._transcript(transcript_id)
+        return [TranslationOut.model_validate(r) for r in self.repo.list_translations(transcript_id)]
+
+    def get_translation(self, transcript_id: str, language: str) -> TranslationDetailOut:
+        self._transcript(transcript_id)
+        row = self.repo.get_translation(transcript_id, language)
+        if row is None:
+            raise ResourceNotFoundException("Translation", f"{transcript_id}/{language}")
+        base = TranslationOut.model_validate(row).model_dump()
+        return TranslationDetailOut(
+            **base, segments=[TranslatedSegmentOut(**s) for s in (row.segments or [])])

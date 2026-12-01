@@ -25,6 +25,7 @@ FROM python:3.12-slim
 RUN apt-get update && apt-get install -y \
     libpq5 \
     ffmpeg \
+    fonts-dejavu-core \
     curl \
     && rm -rf /var/lib/apt/lists/*
 

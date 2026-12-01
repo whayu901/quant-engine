@@ -1,7 +1,10 @@
 'use client';
 
-import { Box, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
-import { Close } from '@mui/icons-material';
+import { Box, Button, Divider, Drawer, IconButton, Stack, Typography } from '@mui/material';
+import { Close, ContentCut } from '@mui/icons-material';
+import { SaveClipDialog } from '@/components/moleculs/clips/SaveClipDialog';
+import { useCanEdit } from '@/views/clips/logic/useCanEdit';
+import { useSaveClip } from '@/views/clips/logic/useSaveClip';
 import { QuoteCard } from './QuoteCard';
 import type { Citation } from '@/types/analysis';
 
@@ -15,7 +18,10 @@ export interface Evidence {
 /** Evidence panel: a claim and the verbatim turns that support it. */
 export function EvidenceDrawer({ evidence, projectId, onClose }:
   { evidence: Evidence | null; projectId: string; onClose: () => void }) {
+  const saver = useSaveClip(projectId);
+  const canClip = useCanEdit();
   return (
+    <>
     <Drawer anchor="right" open={!!evidence} onClose={onClose}
             PaperProps={{ sx: { width: { xs: '100%', sm: 440 } } }}>
       {evidence && (
@@ -39,12 +45,24 @@ export function EvidenceDrawer({ evidence, projectId, onClose }:
           ) : (
             <Stack spacing={2}>
               {evidence.citations.map((c) => (
-                <QuoteCard key={`${c.transcript_id}:${c.segment_idx}`} c={c} projectId={projectId} />
+                <Box key={`${c.transcript_id}:${c.segment_idx}`}>
+                  <QuoteCard c={c} projectId={projectId} />
+                  {canClip && (
+                    <Button size="small" startIcon={<ContentCut />} sx={{ mt: 0.5, ml: 1.5 }}
+                            onClick={() => saver.open({
+                              transcriptId: c.transcript_id, startIdx: c.segment_idx, endIdx: c.segment_idx,
+                              quote: c.text, who: `${c.speaker_label} · ${c.transcript_title}` })}>
+                      Save as clip
+                    </Button>
+                  )}
+                </Box>
               ))}
             </Stack>
           )}
         </Box>
       )}
     </Drawer>
+    <SaveClipDialog saver={saver} />
+    </>
   );
 }

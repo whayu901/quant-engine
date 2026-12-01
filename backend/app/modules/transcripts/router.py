@@ -8,7 +8,10 @@ from ... import models, schemas
 from ...database import get_db
 from ...deps import get_current_user, require_role
 from .repository import TranscriptRepository
-from .schemas import SpeakerRolesIn, TranscriptDetailOut
+from .schemas import (
+    MaskedTranscriptOut, PiiReportOut, PiiTermsIn, PiiTermsOut, SpeakerRolesIn, TranscriptDetailOut,
+    TranslationDetailOut, TranslationOut, TranslationRequestIn,
+)
 from .service import TranscriptService
 
 router = APIRouter(tags=["transcripts"])
@@ -90,3 +93,48 @@ def retry_transcription(transcript_id: str, svc: TranscriptService = Depends(wri
 @router.delete("/transcripts/{transcript_id}")
 def delete_transcript(transcript_id: str, svc: TranscriptService = Depends(writer_service)):
     return svc.delete(transcript_id)
+
+
+# --- PII masking (UU PDP) ---------------------------------------------------------------
+
+@router.get("/transcripts/{transcript_id}/pii", response_model=PiiReportOut)
+def pii_report(transcript_id: str, svc: TranscriptService = Depends(writer_service)):
+    """Detected personal data: counts per type + every finding (with the original span). Researchers/admins."""
+    return svc.pii_report(transcript_id)
+
+
+@router.get("/transcripts/{transcript_id}/masked", response_model=MaskedTranscriptOut)
+def masked_transcript(transcript_id: str, svc: TranscriptService = Depends(reader_service)):
+    """Segments with PII replaced by placeholders and speakers anonymised, plus the PII counts."""
+    return svc.masked_view(transcript_id)
+
+
+@router.get("/projects/{project_id}/pii-terms", response_model=PiiTermsOut)
+def get_pii_terms(project_id: str, svc: TranscriptService = Depends(writer_service)):
+    return svc.get_pii_terms(project_id)
+
+
+@router.put("/projects/{project_id}/pii-terms", response_model=PiiTermsOut)
+def set_pii_terms(project_id: str, body: PiiTermsIn, svc: TranscriptService = Depends(writer_service)):
+    """Custom terms (client / code names) that are always masked in this project."""
+    return svc.set_pii_terms(project_id, body.terms)
+
+
+# --- translation (Bahasa Indonesia <-> English) -------------------------------------------
+
+@router.post("/transcripts/{transcript_id}/translations", response_model=TranslationOut)
+def request_translation(transcript_id: str, body: TranslationRequestIn,
+                        svc: TranscriptService = Depends(writer_service)):
+    """Queue a translation job (needs an AI provider). Re-requesting overwrites the previous result."""
+    return svc.request_translation(transcript_id, body.target)
+
+
+@router.get("/transcripts/{transcript_id}/translations", response_model=list[TranslationOut])
+def list_translations(transcript_id: str, svc: TranscriptService = Depends(reader_service)):
+    return svc.list_translations(transcript_id)
+
+
+@router.get("/transcripts/{transcript_id}/translations/{language}", response_model=TranslationDetailOut)
+def get_translation(transcript_id: str, language: str, svc: TranscriptService = Depends(reader_service)):
+    """Translated turns, aligned with the original by `idx`."""
+    return svc.get_translation(transcript_id, language)

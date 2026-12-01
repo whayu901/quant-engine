@@ -98,6 +98,10 @@ ZOOM_REDIRECT_URI=http://localhost:8000/integrations/zoom/callback
 Requirement: the Zoom plan must have **cloud recording** (Pro or higher), and meetings must be
 recorded to the cloud (not "local recording").
 
-> Exact scope names and console menus change over time — confirm them in the provider's
-> console when building 1b. Nothing in the code reads these variables yet; they are the
-> contract the 1b importer will use.
+Also set `FRONTEND_URL` (default `http://localhost:3000`) — the OAuth callback redirects back to
+`{FRONTEND_URL}/settings`. Google additionally requests `openid email` so the connected account
+can be shown by email. Only user-managed Zoom OAuth is implemented (`ZOOM_ACCOUNT_ID` /
+Server-to-Server is not read yet). After setting the variables:
+`docker compose up -d --force-recreate backend worker`, then Settings → Connections → Connect.
+
+> Exact scope names and console menus change over time — confirm them in the provider's console.

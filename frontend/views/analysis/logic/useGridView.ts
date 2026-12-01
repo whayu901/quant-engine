@@ -9,6 +9,19 @@ import type { Evidence } from '@/components/moleculs/analysis/EvidenceDrawer';
 import type { GridFormValues } from '@/components/moleculs/analysis/GridFormDialog';
 import { isGridBusy, type Cell, type KeyPoint, type Participant, type QuestionReport } from '@/types/analysis';
 
+/** Blob responses carry the JSON error body as a Blob; pull the readable message out of it. */
+async function readableError(e: unknown): Promise<string> {
+  const data = (e as { response?: { data?: unknown } })?.response?.data;
+  if (data instanceof Blob) {
+    try {
+      const j = JSON.parse(await data.text());
+      const d = j?.detail;
+      return typeof d === 'string' ? d : d?.message ?? 'Export failed.';
+    } catch { /* fall through */ }
+  }
+  return (e as Error)?.message || 'Export failed.';
+}
+
 export type GridTab = 'grid' | 'report';
 
 /** All state + handlers for one analysis grid: the grid, the report, evidence, edit/run/export. */
@@ -49,18 +62,21 @@ export function useGridView() {
     { onSuccess: () => { setEditOpen(false); actions.run.mutate(); } },
   );
 
-  const exportDocx = async () => {
+  const [exportAnchor, setExportAnchor] = useState<HTMLElement | null>(null);
+
+  const exportAs = async (format: 'docx' | 'pptx') => {
+    setExportAnchor(null);
     setExporting(true); setExportError(null);
     try {
-      const blob = await analysisRequests.reportDocx(gridId);
+      const blob = format === 'pptx' ? await analysisRequests.reportPptx(gridId) : await analysisRequests.reportDocx(gridId);
       const url = URL.createObjectURL(blob);
       const a = Object.assign(document.createElement('a'), {
-        href: url, download: `content-analysis-${(g?.name ?? 'analysis').replace(/[^\w.-]+/g, '_')}.docx`,
+        href: url, download: `content-analysis-${(g?.name ?? 'analysis').replace(/[^\w.-]+/g, '_')}.${format}`,
       });
       a.click();
       URL.revokeObjectURL(url);
     } catch (e) {
-      setExportError((e as Error).message);
+      setExportError(await readableError(e));
     } finally {
       setExporting(false);
     }
@@ -82,7 +98,8 @@ export function useGridView() {
     report: report.data,
     reportLoading: report.isLoading,
     showPoint,
-    exportDocx, exporting, exportError,
+    exportAs, exporting, exportError, dismissExportError: () => setExportError(null),
+    exportMenu: { anchor: exportAnchor, open: (el: HTMLElement) => setExportAnchor(el), close: () => setExportAnchor(null) },
     // evidence drawer
     evidence, closeEvidence: () => setEvidence(null),
     // actions

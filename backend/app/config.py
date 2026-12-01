@@ -29,6 +29,17 @@ class Settings(BaseSettings):
     chat_model: str = "claude-sonnet-5"
     chat_effort: str = "medium"      # chat is interactive: lighter effort
     stage_max_tokens: int = 1800
+    # UU PDP: mask PII (names, phones, NIK, ...) in transcript text before it is sent to an LLM.
+    mask_pii_for_ai: bool = True
+
+    # Meeting integrations (Phase 1b) — see context/integrations-setup.md
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:8000/integrations/google/callback"
+    zoom_client_id: str = ""
+    zoom_client_secret: str = ""
+    zoom_redirect_uri: str = "http://localhost:8000/integrations/zoom/callback"
+    frontend_url: str = "http://localhost:3000"   # where the OAuth callback sends the browser back
 
     # SaaS plans / usage
     free_plan_monthly_limit: int = 20

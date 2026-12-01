@@ -11,14 +11,15 @@ import type { AddInterviewInput } from '@/components/moleculs/transcripts/AddInt
 import type { GridFormValues } from '@/components/moleculs/analysis/GridFormDialog';
 import { isTranscribing, type Transcript } from '@/types/transcripts';
 
-export type ProjectTab = 'interviews' | 'analysis';
+export type ProjectTab = 'interviews' | 'analysis' | 'clips';
 
 /** All state + handlers for one project: interviews (add/list) and analysis grids. */
 export function useProjectDetail() {
   const router = useRouter();
   const projectId = String(useParams().projectId);
   const searchParams = useSearchParams();
-  const tab: ProjectTab = searchParams.get('tab') === 'analysis' ? 'analysis' : 'interviews';
+  const tabParam = searchParams.get('tab');
+  const tab: ProjectTab = tabParam === 'analysis' || tabParam === 'clips' ? tabParam : 'interviews';
 
   const project = useProject(projectId);
   const transcripts = useTranscripts(projectId);
@@ -64,7 +65,7 @@ export function useProjectDetail() {
     tab,
     setTab: (t: ProjectTab | 'chat') => (t === 'chat'
       ? router.push(`/projects/${projectId}/chat`)
-      : router.replace(`/projects/${projectId}${t === 'analysis' ? '?tab=analysis' : ''}`)),
+      : router.replace(`/projects/${projectId}${t === 'interviews' ? '' : `?tab=${t}`}`)),
     grids: grids.data ?? [],
     gridsLoading: grids.isLoading,
     readyInterviews,

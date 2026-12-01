@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Optional
 
 from ...core.llm_providers import friendly_llm_error
+from ..transcripts.pii import mask_turns_for_ai
 from ...models_phase2 import AnalysisGrid, ContentAnalysisReport, GridCell
 from ..transcripts.dialogue import guess_role
 from .engine import (
@@ -34,6 +35,8 @@ def build_docs(transcripts) -> list[InterviewDoc]:
             spk = s.speaker or "Unknown"
             role = (roles.get(spk) or {}).get("role") or guess_role(spk)
             turns.append(Turn(t.id, s.idx, spk, role, s.text.strip(), s.start_sec))
+        # UU PDP: the model sees PII placeholders; quotes shown to users are read back verbatim by turn id.
+        turns = mask_turns_for_ai(turns, [t])
         labels = {spk: (r or {}).get("label") for spk, r in roles.items()}
         docs.append(InterviewDoc(t.id, t.title, turns, participants_of(t.id, turns, labels)))
     return docs

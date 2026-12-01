@@ -29,6 +29,8 @@ from .modules.transcripts import router as transcripts
 from .modules.analysis import router as analysis_grids
 from .modules.chat import router as project_chat
 from .modules.fieldwork_qc import router as fieldwork_qc
+from .modules.clips import router as clips_reels
+from .modules.integrations import router as integrations
 # enterprise router temporarily disabled due to import issue
 # from .routers import enterprise
 # Import Phase 6 multimodal router
@@ -80,7 +82,7 @@ app.add_middleware(
 
 routers = [
     auth, projects, transcripts, analyses, analysis, usage, chat, admin,
-    quantitative, rag_config, collaboration, websocket, fieldwork_qc, analysis_grids, project_chat
+    quantitative, rag_config, collaboration, websocket, fieldwork_qc, analysis_grids, project_chat, clips_reels, integrations
     # enterprise temporarily disabled due to import issue
 ]
 if has_clips:
