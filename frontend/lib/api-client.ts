@@ -119,9 +119,13 @@ class ApiClient {
           }
         }
 
-        // Extract error message
+        // Extract error message. `detail` is a string, a `{message, field}` object
+        // (form errors) or a FastAPI validation list.
+        const detail = error.response?.data?.detail;
         const message =
-          error.response?.data?.detail ||
+          (typeof detail === 'string' && detail) ||
+          (detail && typeof detail === 'object' && !Array.isArray(detail) && detail.message) ||
+          (Array.isArray(detail) && detail[0]?.msg) ||
           error.response?.data?.message ||
           error.message ||
           'An unexpected error occurred';

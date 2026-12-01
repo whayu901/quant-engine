@@ -130,6 +130,18 @@ each move. No big-bang rewrite.
   non-existent `segment_index` column; chat sessions from a template saved messages with no
   session id; `decode_token(None)` crashed.
 
+## Phase 1 progress — core qual loop
+
+Sliced so each step is usable on its own:
+
+| Slice | Scope | Status |
+|---|---|---|
+| **1a · Interviews in** | Projects UI rebuilt (was calling a 404 endpoint); project detail with interview list; add interview by recording upload / .txt-.docx / paste; transcript viewer (recording playback, click-to-seek, active-turn highlight, search, participants-only filter); **speaker roles** researcher/participant + display names (CoLoop parity); pasted "NAME: text" transcripts split into turns; retry failed transcription; Deepgram `nova-2` for Bahasa Indonesia. Backend `transcripts` module migrated to MVVM. | ✅ 2026-12-01 (mock ASR — real Deepgram untested until a key is added) |
+| 1b · Meet / Zoom import | Google Meet + Drive API, Zoom Cloud Recording API, OAuth per user → recordings land as interviews | ⏳ needs a Google Cloud project + Zoom app |
+| 1c · Analysis grid UI | Questions × participants grid over a project's transcripts, cells cite verbatim | ⏳ |
+| 1d · Evidence + content analysis | Discussion-guide report with linked quotes; evidence panel | ⏳ |
+| 1e · Chat | Thought-partner chat over the project (RAG), answers cite turns | ⏳ needs `ANTHROPIC_API_KEY` for real answers |
+
 ## Phases
 
 | Phase | Scope | Done when |

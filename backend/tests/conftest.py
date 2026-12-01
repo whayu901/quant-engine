@@ -617,6 +617,32 @@ def test_viewer_user(db, test_org):
     )
 
 
+class _SharedTestSession:
+    """Lets a background task use the test's session without closing it."""
+    def __init__(self, real):
+        self._real = real
+
+    def __getattr__(self, name):
+        return getattr(self._real, name)
+
+    def close(self):
+        pass
+
+
+@pytest.fixture
+def eager_tasks(db):
+    """Run Celery tasks inline (no broker) against the test database."""
+    from app import tasks
+    from app.celery_app import celery_app
+    prev_eager, prev_session = celery_app.conf.task_always_eager, tasks.SessionLocal
+    celery_app.conf.task_always_eager = True
+    celery_app.conf.task_eager_propagates = True
+    tasks.SessionLocal = lambda: _SharedTestSession(db)
+    yield
+    tasks.SessionLocal = prev_session
+    celery_app.conf.task_always_eager = prev_eager
+
+
 @pytest.fixture
 def test_user(db, test_org):
     """A plain active user (researcher) whose password meets the password policy.

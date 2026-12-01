@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Integer, Float, Boolean
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Integer, Float, Boolean, JSON
 from sqlalchemy.orm import relationship
 from .database import Base
 
@@ -63,6 +63,9 @@ class Transcript(Base):
     language = Column(String(16))
     transcription_status = Column(String(32), default="ready")  # ready|pending|running|done|error
     transcription_error = Column(Text, default="")
+    # Phase B1 — who is who: {"Speaker 0": {"role": "researcher"|"participant", "label": "Moderator"}}
+    # Analysis uses participant speech only; researcher turns are context (CoLoop parity).
+    speaker_roles = Column(JSON, default=dict)
     created_at = Column(DateTime, default=datetime.utcnow)
     project = relationship("Project", back_populates="transcripts")
     media = relationship("MediaAsset", foreign_keys=[source_media_id])

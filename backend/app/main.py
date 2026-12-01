@@ -18,13 +18,14 @@ from . import models_phase1  # noqa: F401  (register ImportJob / Integration / M
 # from . import models_phase6  # noqa: F401  (temporarily disabled - duplicate table issue)
 from .core.http_errors import register_exception_handlers
 from .routers import (
-    transcripts, analyses, usage, chat, admin,
+    analyses, usage, chat, admin,
     quantitative, rag_config, analysis, collaboration, websocket,
 )
 # Domain modules (MVVM layout, see context/architecture.md). Importing the
 # router also registers the module's SQLAlchemy models.
 from .modules.auth import router as auth
 from .modules.projects import router as projects
+from .modules.transcripts import router as transcripts
 from .modules.fieldwork_qc import router as fieldwork_qc
 # enterprise router temporarily disabled due to import issue
 # from .routers import enterprise

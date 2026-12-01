@@ -34,7 +34,8 @@ def _mock(path, language=None):
 # ---- Deepgram --------------------------------------------------------------
 def _deepgram(path, language=None):
     import httpx
-    params = {"diarize": "true", "punctuate": "true", "smart_format": "true"}
+    params = {"model": settings.deepgram_model, "diarize": "true",
+              "punctuate": "true", "smart_format": "true"}
     if language:
         params["language"] = language
     else:

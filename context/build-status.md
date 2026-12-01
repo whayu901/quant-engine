@@ -6,6 +6,16 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Phase 1a — interviews in — 2026-12-01 (branch `feat/direction-b-foundation`)
+
+A researcher can now: create a project → add interviews (upload a recording, upload .txt/.docx,
+or paste text) → open the transcript → play the recording and click any turn to jump to it →
+mark speakers as researcher/participant and rename them → search / show participants only.
+Backend `transcripts` module (MVVM) + migration `b1a0c0d1e2f3` (`transcripts.speaker_roles`).
+Tests: 365 passed. Verified in the browser on an isolated SQLite DB (desktop + 375px mobile).
+**Caveat:** transcription is still the mock provider; real Bahasa ASR needs `DEEPGRAM_API_KEY`.
+Next: [[roadmap-indonesia]] slices 1b–1e.
+
 ## Direction B foundation — 2026-11-30 (branch `feat/direction-b-foundation`, not merged)
 
 Phase 0 of [[roadmap-indonesia]]: backend modules auth / projects / fieldwork_qc moved to the MVVM

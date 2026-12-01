@@ -53,6 +53,12 @@ class ConflictException(DomainException):
         super().__init__(message, "CONFLICT", details)
 
 
+class PayloadTooLargeException(DomainException):
+    """Uploaded content exceeds a size limit."""
+    def __init__(self, message: str, details: Optional[Dict[str, Any]] = None):
+        super().__init__(message, "PAYLOAD_TOO_LARGE", details)
+
+
 class BusinessRuleViolationException(DomainException):
     """Business rule violation exception"""
     def __init__(self, rule: str, message: str, details: Optional[Dict[str, Any]] = None):

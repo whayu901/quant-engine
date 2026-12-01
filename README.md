@@ -52,8 +52,8 @@ AI output is canned. Set `ANTHROPIC_API_KEY` and `TRANSCRIPTION_PROVIDER=deepgra
 # Backend tests (SQLite, no services needed): 344 passed, 1 skipped
 cd backend && python -m pytest
 
-# Frontend type-check / lint
-cd frontend && npx tsc --noEmit && npm run lint
+# Frontend type-check (ESLint isn't configured yet)
+cd frontend && npx tsc --noEmit
 
 # Database migrations (inside the backend container)
 docker compose exec backend alembic upgrade head

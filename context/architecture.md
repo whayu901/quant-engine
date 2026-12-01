@@ -41,9 +41,9 @@ Errors: services raise `app.core.exceptions.*` (`ResourceNotFoundException` → 
 `AuthenticationException` → 401, `AuthorizationException` → 403). Pass `details={"field": ...}`
 for form errors; the response keeps the `{"detail": {"message", "field"}}` shape.
 
-**Migrated so far:** auth, projects, fieldwork_qc. **Still legacy** (`app/routers/*`,
-`models_phaseN.py`, `schemas_phaseN.py`): transcripts, analysis, chat, clips, quantitative,
-collaboration, admin, usage, websocket, multimodal. Migrate one module per change, API paths
+**Migrated so far:** auth, projects, transcripts, fieldwork_qc. **Still legacy** (`app/routers/*`,
+`models_phaseN.py`, `schemas_phaseN.py`): analysis, chat, clips, quantitative, collaboration,
+admin, usage, websocket, multimodal. Migrate one module per change, API paths
 unchanged, test failure list unchanged or shorter.
 
 **Removed 2026-11-30:** the unused parallel "clean architecture" attempt (`app/core/{database,
@@ -74,8 +74,13 @@ helpers/<domain>/                     pure helpers (labels, colours, formatters)
 ```
 
 Differences from web-ecommerce, on purpose: MUI instead of Tailwind; React Query instead of Redux
-for server state (Redux stays for auth only). **Migrated:** login, Fieldwork QC (list, dashboard,
-interview). **Still legacy:** dashboard, projects, analysis, settings, admin, register.
+for server state (Redux stays for auth only). **Migrated:** login, projects (list + detail),
+transcript viewer, Fieldwork QC (list, dashboard, interview). **Still legacy:** dashboard, analysis,
+settings, admin, register.
+
+Recordings need the bearer token, so the viewer fetches them as a Blob and plays an object URL
+(`store/requests/transcripts.ts → recordingBlob`). Fine for interview-length files; switch to
+short-lived signed URLs if very large videos become common.
 
 ## Boundaries
 - **FastAPI owns the product hot path** (auth, tenant, usage, NDA client data stays in-infra).

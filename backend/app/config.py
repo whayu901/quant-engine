@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     # Transcription: "mock" (dev/test), "deepgram", "assemblyai", "whisper_local"
     transcription_provider: str = "mock"
     deepgram_api_key: str = ""
+    # nova-2 supports Bahasa Indonesia ("id"); Deepgram's default model does not handle it well.
+    deepgram_model: str = "nova-2"
     assemblyai_api_key: str = ""
     default_language: str = ""        # "" = auto-detect
     translate_to_english: bool = False
