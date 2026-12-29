@@ -21,6 +21,7 @@ page. Claude Code reads it every session; humans can edit it in Obsidian.
 - [[glossary]] — Kadence / market-research terms
 - [[agent-catalog]] — research agents mapped to the value chain
 - [[demo-runbook]] — Kadence demo 2026-12-07 (done, went well): setup, 10-min flow, Q&A
+- [[fde-learning]] — personal study plan (FDE labs L0–L9, worksheets, progress table); the pilot always comes first
 
 ## Decisions (newest first)
 - [[2026-12-29-pilot-first-fieldwork-qc]]
