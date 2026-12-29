@@ -18,6 +18,28 @@ Kode contohnya ada di `labs.zip`: ekstrak ke `backend/`, jadinya `backend/labs/`
 
 ---
 
+## Gambar proses
+
+Semua gambar ada di `context/fde-gambar/` (PNG untuk dilihat, `svg/` untuk diperbesar atau diedit).
+Dicocokkan dengan kode per 29 Desember 2026. Kalau kodenya berubah, gambarnya perlu diperbarui.
+
+1. Peta besar, dari wawancara sampai laporan
+   ![Peta besar](fde-gambar/01-peta-besar.png)
+2. Perjalanan R1042, langkah demi langkah
+   ![Perjalanan R1042](fde-gambar/02-perjalanan-R1042.png)
+3. LLM (L1)
+   ![LLM](fde-gambar/03-llm.png)
+4. RAG (L3)
+   ![RAG](fde-gambar/04-rag.png)
+5. Agent (L4, L5)
+   ![Agent](fde-gambar/05-agent.png)
+6. LangSmith (L7)
+   ![LangSmith](fde-gambar/06-langsmith.png)
+7. Peta lab L0 sampai L9
+   ![Peta lab](fde-gambar/07-peta-lab.png)
+
+---
+
 ## 1. Prompt untuk Claude Code
 
 Tempel ini di sesi baru, dari root repo:
@@ -148,7 +170,7 @@ cd backend && python3.12 -m venv labs/venv && source labs/venv/bin/activate
 pip install -r labs/requirements.txt
 
 python -m labs.fde.data                      # 52 wawancara, 70 flag, cocok kunci: True
-python -m pytest labs/fde/uji_labs.py -q     # tanpa API key: 10 lulus, 1 dilewati (pgvector)
+python -m pytest labs/fde/uji_labs.py -q     # tanpa API key: 11 lulus, 1 dilewati (pgvector)
 
 set -a; source ../.env; set +a               # baru setelah ini lab boleh memanggil Gemini
 ```
@@ -353,10 +375,24 @@ Pakai daftar putih. Daftar hitam selalu lupa satu kolom.
 | Tool | Pakai saat | Cara menyalakan |
 |---|---|---|
 | OpenTelemetry | produksi, vendor bebas | `l7_jejak.pasang()` |
-| LangSmith | men-debug LangChain/LangGraph | `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` |
+| LangSmith | men-debug LangChain/LangGraph | `python -m labs.fde.l7_langsmith`, setelan di `labs/.env` |
 | Langfuse | butuh yang bisa di-host sendiri | `CallbackHandler` dari `langfuse.langchain` |
 
 LangSmith dan Langfuse cloud mengirim isi prompt keluar dari laptopmu: **data sintetis saja**.
+
+**Menyambungkan LangSmith (sekali saja)**
+
+1. Masuk ke <https://aws.smith.langchain.com>. Harus alamat ini, karena endpoint kita region AWS US. Kunci dari region lain ditolak.
+2. **+ New agent**, lalu **Connect an existing agent**. Isi Agent ID `my-agent`. ID tidak bisa diganti setelah dibuat.
+3. **Settings > API Keys > API Key**, pilih **Tracing Only**. Kuncinya hanya tampil sekali.
+4. Buka `backend/labs/.env`, isi `LANGSMITH_API_KEY`. File ini tidak ikut git. Kalau belum ada, salin dari `.env.example`.
+5. Dari `backend/`, tes sambungannya tanpa LLM: `python -m labs.fde.l7_langsmith --tiruan`
+6. Kalau jejaknya muncul, ulangi dengan LLM asli: `set -a; source ../.env; set +a`, lalu perintah yang sama tanpa `--tiruan`.
+
+Menu **+ New agent** tidak ada? Berarti workspace-nya masih memakai project (fitur agent masih beta).
+Hapus dua baris `LANGSMITH_AGENT_*` di `labs/.env`, ganti dengan `LANGSMITH_PROJECT=my-agent`. Jangan isi dua-duanya.
+
+`l7_langsmith.py` menyamarkan path laptop, karena LangGraph mencatat traceback lengkap saat berhenti menunggu manusia.
 
 - **Tugasmu:** beri span untuk tiap tool, lalu hitung token dan detik per wawancara. Itu bahan lembar 5B.
 - **Kuis:** QC lead bertanya "kenapa R1042 ditandai?" tiga minggu kemudian. Apa yang kamu buka?
@@ -513,7 +549,8 @@ Gemini free tier otomatis gagal di pertanyaan keempat.
 ## 7. Apa yang sudah dan belum diuji
 
 - **Sudah, 29 Desember 2026:** 11 uji Python (3.12) dengan `engine.py`, `llm_providers.py`, `config.py`, dan data latihan asli dari repo ini, termasuk pgvector dan jeda LangGraph yang dilanjutkan dari proses lain. 3 uji TypeScript.
-- **Belum:** panggilan ke Gemini, Claude, LangSmith, Langfuse, dan Twilio sungguhan, karena butuh kuncimu. Workflow CI juga belum pernah jalan.
+- **LangSmith, 29 Desember 2026:** `l7_langsmith.py` diuji dengan pengiriman yang dicegat di laptop. Alamat, susunan jejak, dan isi prompt sudah benar. Setelah kuncinya diisi, jejaknya juga sudah muncul di LangSmith sungguhan.
+- **Belum:** panggilan ke Gemini, Claude, Langfuse, dan Twilio sungguhan, karena butuh kuncimu. Workflow CI juga belum pernah jalan.
 - **Versi:** langchain 1.7.1, langgraph 1.3.6, llama-index-core 0.14.26, @langchain/langgraph 1.8.2, twilio (npm) 6.4.1.
 
 Sumber: [LangGraph interrupts](https://docs.langchain.com/oss/langgraph/interrupts) ·

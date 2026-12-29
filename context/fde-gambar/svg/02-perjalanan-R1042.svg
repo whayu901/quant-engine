@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1730" width="2000" height="1730">
+<rect x="0" y="0" width="2000" height="1730" rx="0" fill="#FAFBFC"/>
+<text x="60" y="76" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">2. Perjalanan satu wawancara: R1042</text>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#51606F" text-anchor="start" xml:space="preserve">Contoh jalannya agent L5 dari awal sampai akhir. Angkanya asli dari data latihan. Urutan pilihan dan kalimat LLM hanya contoh, karena LLM boleh memilih urutan lain.</text>
+<text x="60" y="170" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Siapa yang bekerja:</text>
+<rect x="275" y="150" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="286" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="410" y="150" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="421" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<rect x="477" y="150" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="488" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="547" y="150" width="117" height="28" rx="8" fill="#C96A12"/>
+<text x="558" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LANGSMITH</text>
+<rect x="676" y="150" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="687" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<rect x="809" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3"/>
+<text x="867" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis penuh = sudah ada di produk</text>
+<rect x="1190.0625" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="1248.0625" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis putus = baru di lab</text>
+<text x="60" y="226" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Langkah</text>
+<text x="420" y="226" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Yang terjadi</text>
+<text x="1330" y="226" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Apa yang dilihat LangSmith? (kalau dinyalakan)</text>
+<rect x="60" y="246" width="330" height="100" rx="14" fill="#FFFFFF" stroke="#8A97A5" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="260" width="64" height="28" rx="8" fill="#8A97A5"/>
+<text x="87" y="279" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DATA</text>
+<text x="76" y="318" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">1. Data masuk</text>
+<rect x="420" y="246" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="282" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Petugas INT-007. Durasi 102 detik. GPS -6.3, 106.7. Tidak ada rekaman suara.</text>
+<text x="440" y="310" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Jawaban: 5, 5, 5, 5, 5, 5, lalu &quot;bagus&quot;.</text>
+<rect x="1330" y="246" width="610" height="100" rx="14" fill="#F3F5F7" stroke="#D5DCE3" stroke-width="2"/>
+<rect x="1346" y="260" width="155" height="28" rx="8" fill="#7C8894"/>
+<text x="1357" y="279" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK TEREKAM</text>
+<text x="1348" y="318" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Belum merekam apa-apa.</text>
+<polygon points="225,376 215,361 235,361" fill="#8A97A5"/>
+<polyline points="225,348 225,363" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="377" width="330" height="100" rx="14" fill="#EEE6FC" stroke="#7443C6" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="391" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="87" y="410" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<text x="76" y="449" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">2. LLM memilih</text>
+<rect x="420" y="377" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="413" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">LLM baru tahu nomornya saja, belum tahu isinya. Ia memilih: &quot;cek_durasi&quot;.</text>
+<rect x="1330" y="377" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="391" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="410" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="449" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node pilih: apa yang masuk dan apa yang dipilih.</text>
+<polygon points="225,507 215,492 235,492" fill="#8A97A5"/>
+<polyline points="225,479 225,494" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="508" width="330" height="100" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="522" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="541" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<text x="76" y="580" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">3. Kode menjalankan</text>
+<rect x="420" y="508" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="544" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Detektor dijalankan. 102 detik, padahal batasnya 240 detik. Kena flag speeder.</text>
+<rect x="1330" y="508" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="522" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="541" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="580" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node jalankan: hasil detektornya.</text>
+<polygon points="225,638 215,623 235,623" fill="#8A97A5"/>
+<polyline points="225,610 225,625" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="639" width="330" height="100" rx="14" fill="#EEE6FC" stroke="#7443C6" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="653" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="87" y="672" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<text x="76" y="711" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">4. LLM memilih lagi</text>
+<rect x="420" y="639" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="675" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">LLM membaca catatan langkah 3, lalu memilih: &quot;cek_gps&quot;.</text>
+<rect x="1330" y="639" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="653" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="672" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="711" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node pilih, sekarang dengan catatan yang lebih panjang.</text>
+<polygon points="225,769 215,754 235,754" fill="#8A97A5"/>
+<polyline points="225,741 225,756" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="770" width="330" height="100" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="784" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="803" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<text x="76" y="842" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">5. Kode menjalankan</text>
+<rect x="420" y="770" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="806" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">GPS-nya sama persis di 8 wawancara milik petugas yang sama. Kena flag gps_identical,</text>
+<text x="440" y="834" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">tingkatnya kritis.</text>
+<rect x="1330" y="770" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="784" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="803" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="842" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node jalankan: hasil detektornya.</text>
+<polygon points="225,900 215,885 235,885" fill="#8A97A5"/>
+<polyline points="225,872 225,887" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="901" width="330" height="100" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="915" width="167" height="28" rx="8" fill="#14805C"/>
+<text x="87" y="934" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG · BELUM ADA</text>
+<text x="76" y="973" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Tempat RAG nanti</text>
+<rect x="420" y="901" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2" stroke-dasharray="11 8"/>
+<text x="440" y="937" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Di sini RAG paling berguna: buka buku aturan dan cari arti gps_identical, supaya</text>
+<text x="440" y="965" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">ringkasannya menyebut sumber. Belum ada di kode, L3 masih berdiri sendiri.</text>
+<rect x="1330" y="901" width="610" height="100" rx="14" fill="#F3F5F7" stroke="#D5DCE3" stroke-width="2"/>
+<rect x="1346" y="915" width="155" height="28" rx="8" fill="#7C8894"/>
+<text x="1357" y="934" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK TEREKAM</text>
+<text x="1348" y="973" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tidak ada, karena langkahnya belum dibuat.</text>
+<polygon points="225,1031 215,1016 235,1016" fill="#8A97A5"/>
+<polyline points="225,1003 225,1018" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="60" y="1032" width="330" height="100" rx="14" fill="#EEE6FC" stroke="#7443C6" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1046" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="87" y="1065" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<text x="76" y="1104" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">6. LLM merasa cukup</text>
+<rect x="420" y="1032" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="1068" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">LLM memilih &quot;selesai&quot; dan menulis ringkasan, misalnya: &quot;Durasi 102 detik dan GPS sama</text>
+<text x="440" y="1096" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">di 8 wawancara&quot;. LLM tidak boleh memutuskan tolak atau terima.</text>
+<rect x="1330" y="1032" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="1046" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="1065" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="1104" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node pilih: ringkasannya.</text>
+<polygon points="225,1162 215,1147 235,1147" fill="#8A97A5"/>
+<polyline points="225,1134 225,1149" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="1163" width="330" height="100" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1177" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="1196" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<text x="76" y="1235" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">7. Berhenti dan simpan</text>
+<rect x="420" y="1163" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="1199" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">LangGraph menekan jeda (interrupt) dan menyimpan keadaan. Orangnya boleh</text>
+<text x="440" y="1227" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">menjawab besok, asal penyimpanannya database, bukan memori.</text>
+<rect x="1330" y="1163" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="1177" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="1196" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="1235" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Node manusia: tercatat berhenti di sini.</text>
+<polygon points="225,1293 215,1278 235,1278" fill="#8A97A5"/>
+<polyline points="225,1265 225,1280" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="1294" width="330" height="100" rx="14" fill="#E1EDFD" stroke="#2563C4" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1308" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="87" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<text x="76" y="1366" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">8. Manusia memutuskan</text>
+<rect x="420" y="1294" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="1330" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">QC lead menjawab: konfirmasi, dengan alasan dan namanya. Agent lanjut dari titik jeda</text>
+<text x="440" y="1358" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">sampai selesai.</text>
+<rect x="1330" y="1294" width="610" height="100" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="1308" width="101" height="28" rx="8" fill="#C96A12"/>
+<text x="1357" y="1327" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TEREKAM</text>
+<text x="1348" y="1366" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Jejak baru: jawaban manusia dan akhir alur.</text>
+<polygon points="225,1424 215,1409 235,1409" fill="#8A97A5"/>
+<polyline points="225,1396 225,1411" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round"/>
+<rect x="60" y="1425" width="330" height="100" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1439" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="1458" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<text x="76" y="1497" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">9. Ujian (L6)</text>
+<rect x="420" y="1425" width="880" height="100" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="440" y="1461" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Tebakan dibandingkan dengan kunci jawaban. Kunci R1042: 6 masalah, termasuk 3 yang</text>
+<text x="440" y="1489" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">kritis. Agent di contoh ini baru menemukan 2.</text>
+<rect x="1330" y="1425" width="610" height="100" rx="14" fill="#F3F5F7" stroke="#D5DCE3" stroke-width="2"/>
+<rect x="1346" y="1439" width="155" height="28" rx="8" fill="#7C8894"/>
+<text x="1357" y="1458" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK TEREKAM</text>
+<text x="1348" y="1497" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tidak merekam. Ujiannya kode biasa di laptop.</text>
+<rect x="60" y="1562" width="1880" height="150" rx="14" fill="#FFFFFF" stroke="#C96A12" stroke-width="3"/>
+<rect x="80" y="1580" width="100" height="28" rx="8" fill="#C96A12"/>
+<text x="91" y="1599" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">HATI-HATI</text>
+<text x="200" y="1601" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Di L5, LangSmith melihat langkahnya, tapi tidak melihat prompt LLM-nya.</text>
+<text x="80" y="1640" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Penyebabnya: agent L5 memanggil Gemini lewat llm_for() buatan sendiri, bukan lewat LangChain. Kalau mau prompt-nya ikut terekam, jalankan lewat l7_langsmith.py, yang membungkusnya</text>
+<text x="80" y="1668" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">dengan @traceable(run_type=&quot;llm&quot;). Kalau cukup jumlah tokennya saja, pakai LLMTercatat dari L7; itu lewat OpenTelemetry, bukan LangSmith.</text>
+</svg>

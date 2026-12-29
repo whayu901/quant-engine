@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1400" width="2000" height="1400">
+<rect x="0" y="0" width="2000" height="1400" rx="0" fill="#FAFBFC"/>
+<text x="60" y="76" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">4. RAG: ujian buka buku</text>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#51606F" text-anchor="start" xml:space="preserve">LLM tidak hafal isi dokumenmu. Jadi cari dulu halamannya, baru suruh LLM menjawab dari halaman itu. (Lab L3, file l3_rag.py)</text>
+<text x="60" y="180" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Siapa yang bekerja:</text>
+<rect x="275" y="160" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="286" y="179" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="410" y="160" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="421" y="179" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<rect x="477" y="160" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="488" y="179" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="547" y="160" width="117" height="28" rx="8" fill="#C96A12"/>
+<text x="558" y="179" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LANGSMITH</text>
+<rect x="676" y="160" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="687" y="179" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<rect x="809" y="162" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3"/>
+<text x="867" y="181" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis penuh = sudah ada di produk</text>
+<rect x="1190.0625" y="162" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="1248.0625" y="181" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis putus = baru di lab</text>
+<rect x="60" y="222" width="106" height="32" rx="8" fill="#14805C"/>
+<text x="71" y="245" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TAHAP 1</text>
+<text x="180" y="247" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Menyiapkan buku. Cukup sekali di awal, diulang kalau dokumennya berubah.</text>
+<rect x="60" y="275" width="350" height="196" rx="14" fill="#FFFFFF" stroke="#8A97A5" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="289" width="64" height="28" rx="8" fill="#8A97A5"/>
+<text x="87" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DATA</text>
+<text x="76" y="347" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Dokumen</text>
+<text x="76" y="381" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">18 catatan di folder context/ (vault</text>
+<text x="76" y="407" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">proyek ini).</text>
+<rect x="442" y="275" width="350" height="196" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="458" y="289" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="469" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<text x="458" y="347" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Potong</text>
+<text x="458" y="381" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Dipotong per judul, maksimal</text>
+<text x="458" y="407" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">sekitar 1.200 huruf. Jadinya sekitar</text>
+<text x="458" y="433" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">165 potongan.</text>
+<polygon points="439,373 424,363 424,383" fill="#8A97A5"/>
+<polyline points="412,373 426,373" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="825" y="275" width="350" height="196" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="841" y="289" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="852" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="907" y="289" width="107" height="28" rx="8" fill="#FFFFFF" stroke="#14805C" stroke-width="2"/>
+<text x="918" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#14805C" text-anchor="start" xml:space="preserve">embedding</text>
+<text x="841" y="347" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Ubah jadi angka</text>
+<text x="841" y="381" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tiap potongan jadi 768 angka.</text>
+<text x="841" y="407" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Makna yang mirip menghasilkan</text>
+<text x="841" y="433" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">angka yang mirip.</text>
+<polygon points="822,373 807,363 807,383" fill="#8A97A5"/>
+<polyline points="795,373 809,373" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="1208" y="275" width="350" height="196" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1224" y="289" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="1235" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<text x="1224" y="347" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Simpan</text>
+<text x="1224" y="381" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Di memori (numpy), di Postgres</text>
+<text x="1224" y="407" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">(pgvector), atau lewat LlamaIndex.</text>
+<polygon points="1205,373 1190,363 1190,383" fill="#8A97A5"/>
+<polyline points="1178,373 1192,373" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="1590" y="275" width="350" height="196" rx="14" fill="#FFFFFF" stroke="#8A97A5" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1606" y="289" width="64" height="28" rx="8" fill="#8A97A5"/>
+<text x="1617" y="308" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DATA</text>
+<text x="1606" y="347" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Rak buku siap</text>
+<text x="1606" y="381" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Sekarang bisa dicari berdasarkan</text>
+<text x="1606" y="407" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">makna, bukan cuma kata yang</text>
+<text x="1606" y="433" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">sama.</text>
+<polygon points="1587,373 1572,363 1572,383" fill="#8A97A5"/>
+<polyline points="1560,373 1574,373" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="60" y="520" width="106" height="32" rx="8" fill="#14805C"/>
+<text x="71" y="543" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TAHAP 2</text>
+<text x="180" y="545" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Menjawab. Diulang untuk tiap pertanyaan.</text>
+<rect x="60" y="573" width="350" height="200" rx="14" fill="#E1EDFD" stroke="#2563C4" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="587" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="87" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<text x="76" y="645" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Pertanyaan</text>
+<text x="76" y="679" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">&quot;Kapan detektor speeder menandai</text>
+<text x="76" y="705" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">wawancara?&quot;</text>
+<rect x="442" y="573" width="350" height="200" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="458" y="587" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="469" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="524" y="587" width="107" height="28" rx="8" fill="#FFFFFF" stroke="#14805C" stroke-width="2"/>
+<text x="535" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#14805C" text-anchor="start" xml:space="preserve">embedding</text>
+<text x="458" y="645" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Ubah jadi angka</text>
+<text x="458" y="679" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Pertanyaannya juga jadi 768</text>
+<text x="458" y="705" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">angka, dengan cara yang sama.</text>
+<polygon points="439,673 424,663 424,683" fill="#8A97A5"/>
+<polyline points="412,673 426,673" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="825" y="573" width="350" height="200" rx="14" fill="#DDF4EA" stroke="#14805C" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="841" y="587" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="852" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="907" y="587" width="60" height="28" rx="8" fill="#FFFFFF" stroke="#14805C" stroke-width="2"/>
+<text x="918" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#14805C" text-anchor="start" xml:space="preserve">top 4</text>
+<text x="841" y="645" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Cari yang terdekat</text>
+<text x="841" y="679" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Bandingkan dengan semua</text>
+<text x="841" y="705" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">potongan, lalu ambil 4 yang paling</text>
+<text x="841" y="731" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">mirip.</text>
+<polygon points="822,673 807,663 807,683" fill="#8A97A5"/>
+<polyline points="795,673 809,673" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="1208" y="573" width="350" height="200" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1224" y="587" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="1235" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="1355" y="587" width="122" height="28" rx="8" fill="#FFFFFF" stroke="#5F7487" stroke-width="2"/>
+<text x="1366" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5F7487" text-anchor="start" xml:space="preserve">belum dibuat</text>
+<text x="1224" y="645" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Tempel ke prompt</text>
+<text x="1224" y="679" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Empat potongan itu ditaruh di atas</text>
+<text x="1224" y="705" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">pertanyaan.</text>
+<polygon points="1205,673 1190,663 1190,683" fill="#8A97A5"/>
+<polyline points="1178,673 1192,673" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="1590" y="573" width="350" height="200" rx="14" fill="#EEE6FC" stroke="#7443C6" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1606" y="587" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="1617" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<rect x="1669" y="587" width="122" height="28" rx="8" fill="#FFFFFF" stroke="#7443C6" stroke-width="2"/>
+<text x="1680" y="606" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#7443C6" text-anchor="start" xml:space="preserve">belum dibuat</text>
+<text x="1606" y="645" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Jawab + sumber</text>
+<text x="1606" y="679" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">LLM menjawab hanya dari</text>
+<text x="1606" y="705" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">potongan itu, dan menyebut nama</text>
+<text x="1606" y="731" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">filenya.</text>
+<polygon points="1587,673 1572,663 1572,683" fill="#8A97A5"/>
+<polyline points="1560,673 1574,673" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<polygon points="1000,570 990,555 1010,555" fill="#14805C"/>
+<polyline points="1765,474 1765,500 1000,500 1000,557" fill="none" stroke="#14805C" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="1207" y="788" width="733" height="52" rx="12" fill="#F3F5F7"/>
+<text x="1225" y="822" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Kode lab berhenti di 4 potongan. Dua kotak ini latihan tambahan.</text>
+<text x="60" y="900" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Kenapa cara mengubah jadi angka itu penting? Ini hasil asli mode offline:</text>
+<rect x="60" y="922" width="910" height="270" rx="14" fill="#FDE7E7" stroke="#C03535" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="936" width="236" height="28" rx="8" fill="#C03535"/>
+<text x="87" y="955" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">embed_kata · HASIL SALAH</text>
+<text x="76" y="994" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Mode offline: menghitung kata, bukan makna</text>
+<text x="76" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Pertanyaan: &quot;kapan detektor speeder menandai wawancara?&quot;</text>
+<text x="76" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">0.25  fde-learning.md, bagian LangSmith</text>
+<text x="76" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">0.24  roadmap-indonesia.md, bagian frontend</text>
+<text x="76" y="1106" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">0.22  architecture.md, bagian frontend</text>
+<text x="76" y="1132" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">0.20  fde-learning.md, bagian LLM</text>
+<text x="76" y="1158" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Halaman yang benar (fieldwork-qc.md) tidak masuk 4 besar.</text>
+<rect x="1030" y="922" width="910" height="270" rx="14" fill="#E9F6E3" stroke="#4C8A2B" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1046" y="936" width="251" height="28" rx="8" fill="#4C8A2B"/>
+<text x="1057" y="955" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">embed_gemini · BELUM DIUJI</text>
+<text x="1046" y="994" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Mode Gemini: memakai makna</text>
+<text x="1046" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Dijalankan dengan --gemini. Harapannya, &quot;menandai wawancara yang terlalu cepat&quot; ketemu</text>
+<text x="1046" y="1054" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">walaupun kata-katanya beda.</text>
+<text x="1046" y="1080" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Belum diuji di laptop ini. Mengukurnya adalah tugas L3: tulis 15 pertanyaan, lalu hitung berapa kali</text>
+<text x="1046" y="1106" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">halaman yang benar masuk 4 besar.</text>
+<rect x="60" y="1220" width="1880" height="138" rx="14" fill="#FFFFFF" stroke="#5F7487" stroke-width="3"/>
+<rect x="80" y="1236" width="224" height="28" rx="8" fill="#5F7487"/>
+<text x="91" y="1255" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KAPAN TIDAK PAKAI RAG</text>
+<text x="80" y="1296" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#1B2430" text-anchor="start" xml:space="preserve">Kalau bukunya muat di meja. Seluruh folder context/ cuma sekitar 23.000 token, jadi bisa ditempel langsung ke prompt. Chat proyek di produk juga begitu: semua transkrip dikirim sekaligus,</text>
+<text x="80" y="1325" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#1B2430" text-anchor="start" xml:space="preserve">tanpa RAG. RAG baru perlu kalau dokumennya terlalu banyak.</text>
+</svg>

@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1816" width="2000" height="1816">
+<rect x="0" y="0" width="2000" height="1816" rx="0" fill="#FAFBFC"/>
+<text x="60" y="76" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">6. LangSmith: kamera di dapur</text>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#51606F" text-anchor="start" xml:space="preserve">LangSmith tidak ikut memasak. Ia hanya merekam, supaya kalau hasilnya salah kamu bisa memutar ulang, bukan menebak. (Lab L7)</text>
+<text x="60" y="170" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Siapa yang bekerja:</text>
+<rect x="275" y="150" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="286" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="410" y="150" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="421" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<rect x="477" y="150" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="488" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="547" y="150" width="117" height="28" rx="8" fill="#C96A12"/>
+<text x="558" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LANGSMITH</text>
+<rect x="676" y="150" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="687" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<rect x="809" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3"/>
+<text x="867" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis penuh = sudah ada di produk</text>
+<rect x="1190.0625" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="1248.0625" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis putus = baru di lab</text>
+<rect x="60" y="215" width="400" height="210" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="229" width="107" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="248" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DI LAPTOP</text>
+<text x="76" y="287" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Kode lab berjalan</text>
+<text x="76" y="321" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Agent L2 atau L5 bekerja seperti biasa di</text>
+<text x="76" y="347" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">laptopmu.</text>
+<rect x="530" y="215" width="420" height="210" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="546" y="229" width="80" height="28" rx="8" fill="#5F7487"/>
+<text x="557" y="248" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DI .ENV</text>
+<text x="546" y="287" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Saklar kamera</text>
+<text x="546" y="321" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">LANGSMITH_TRACING=true, plus</text>
+<text x="546" y="347" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">LANGSMITH_API_KEY. Selama saklarnya</text>
+<text x="546" y="373" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">mati, tidak ada yang terkirim.</text>
+<rect x="1090" y="215" width="400" height="210" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1106" y="229" width="117" height="28" rx="8" fill="#C96A12"/>
+<text x="1117" y="248" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LANGSMITH</text>
+<rect x="1231" y="229" width="65" height="28" rx="8" fill="#FFFFFF" stroke="#C96A12" stroke-width="2"/>
+<text x="1242" y="248" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#C96A12" text-anchor="start" xml:space="preserve">cloud</text>
+<text x="1106" y="287" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Rekaman disimpan</text>
+<text x="1106" y="321" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tiap langkah: apa yang masuk, apa yang</text>
+<text x="1106" y="347" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">keluar, dan berapa lama.</text>
+<rect x="1560" y="215" width="380" height="210" rx="14" fill="#E1EDFD" stroke="#2563C4" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1576" y="229" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="1587" y="248" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<text x="1576" y="287" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Kamu memutar ulang</text>
+<text x="1576" y="321" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Langkah mana yang salah? Mana</text>
+<text x="1576" y="347" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">yang lambat atau mahal?</text>
+<polygon points="527,320 512,310 512,330" fill="#8A97A5"/>
+<polyline points="463,320 514,320" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<polygon points="1087,320 1072,310 1072,330" fill="#C96A12"/>
+<polyline points="953,320 1074,320" fill="none" stroke="#C96A12" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<polygon points="1557,320 1542,310 1542,330" fill="#8A97A5"/>
+<polyline points="1493,320 1544,320" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<line x1="1020" y1="205" x2="1020" y2="435" stroke="#C03535" stroke-width="4"/>
+<text x="1020" y="462" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#C03535" text-anchor="middle" xml:space="preserve">batas laptop dan internet</text>
+<text x="60" y="520" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Seperti apa rekamannya? Susunan aslinya, untuk R1042:</text>
+<text x="60" y="552" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#51606F" text-anchor="start" xml:space="preserve">Ditangkap di laptop ini dengan model tiruan, tanpa mengirim apa pun ke internet.</text>
+<rect x="60" y="575" width="910" height="640" rx="14" fill="#FFFFFF" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="82" y="615" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L5, LangGraph</text>
+<text x="82" y="646" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">Langkahnya kelihatan. Prompt LLM-nya baru ikut kalau lewat l7_langsmith.py.</text>
+<rect x="84" y="667" width="113" height="29" rx="8" fill="#C96A12"/>
+<text x="95" y="687" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LangGraph</text>
+<text x="211" y="688" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">jejak pertama</text>
+<path d="M 102 699 V 722 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="708" width="57" height="29" rx="8" fill="#7443C6"/>
+<text x="137" y="728" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">pilih</text>
+<text x="197" y="729" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">memilih cek_durasi</text>
+<path d="M 144 740 V 763 H 162" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="168" y="749" width="58" height="29" rx="8" fill="#5F7487"/>
+<text x="179" y="769" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">arah</text>
+<text x="240" y="770" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">ke jalankan</text>
+<path d="M 102 781 V 804 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="790" width="90" height="29" rx="8" fill="#5F7487"/>
+<text x="137" y="810" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">jalankan</text>
+<text x="230" y="811" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">speeder</text>
+<path d="M 102 822 V 845 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="831" width="57" height="29" rx="8" fill="#7443C6"/>
+<text x="137" y="851" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">pilih</text>
+<text x="197" y="852" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">memilih cek_gps</text>
+<path d="M 144 863 V 886 H 162" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="168" y="872" width="58" height="29" rx="8" fill="#5F7487"/>
+<text x="179" y="892" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">arah</text>
+<text x="240" y="893" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">ke jalankan</text>
+<path d="M 102 904 V 927 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="913" width="90" height="29" rx="8" fill="#5F7487"/>
+<text x="137" y="933" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">jalankan</text>
+<text x="230" y="934" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">gps_identical</text>
+<path d="M 102 945 V 968 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="954" width="57" height="29" rx="8" fill="#7443C6"/>
+<text x="137" y="974" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">pilih</text>
+<text x="197" y="975" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">selesai, dengan ringkasan</text>
+<path d="M 144 986 V 1009 H 162" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="168" y="995" width="58" height="29" rx="8" fill="#5F7487"/>
+<text x="179" y="1015" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">arah</text>
+<text x="240" y="1016" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">ke manusia</text>
+<path d="M 102 1027 V 1050 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="1036" width="91" height="29" rx="8" fill="#2563C4"/>
+<text x="137" y="1056" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">manusia</text>
+<text x="231" y="1057" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">berhenti, menunggu jawaban</text>
+<rect x="84" y="1077" width="113" height="29" rx="8" fill="#C96A12"/>
+<text x="95" y="1097" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LangGraph</text>
+<text x="211" y="1098" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">jejak kedua, setelah dijawab</text>
+<path d="M 102 1109 V 1132 H 120" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="126" y="1118" width="91" height="29" rx="8" fill="#2563C4"/>
+<text x="137" y="1138" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">manusia</text>
+<text x="231" y="1139" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">konfirmasi</text>
+<rect x="1030" y="575" width="910" height="300" rx="14" fill="#FFFFFF" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="1052" y="615" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L2, LangChain</text>
+<text x="1052" y="646" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">Prompt lengkapnya ikut kelihatan. Langkah middleware tidak digambar.</text>
+<rect x="1054" y="667" width="113" height="29" rx="8" fill="#C96A12"/>
+<text x="1065" y="687" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LangGraph</text>
+<text x="1181" y="688" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">&quot;Kenapa R1042 ditandai?&quot;</text>
+<path d="M 1072 699 V 722 H 1090" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="1096" y="708" width="72" height="29" rx="8" fill="#7443C6"/>
+<text x="1107" y="728" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">model</text>
+<text x="1182" y="729" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">isi prompt, lalu meminta tool lihat_flag</text>
+<path d="M 1072 740 V 763 H 1090" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="1096" y="749" width="63" height="29" rx="8" fill="#5F7487"/>
+<text x="1107" y="769" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">tools</text>
+<text x="1173" y="770" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">lihat_flag dijalankan</text>
+<path d="M 1072 781 V 804 H 1090" fill="none" stroke="#C9D2DB" stroke-width="3"/>
+<rect x="1096" y="790" width="72" height="29" rx="8" fill="#7443C6"/>
+<text x="1107" y="810" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">model</text>
+<text x="1182" y="811" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">isi prompt, lalu jawaban akhir</text>
+<rect x="1030" y="900" width="910" height="315" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="1052" y="940" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Lab mana yang terekam otomatis?</text>
+<text x="1052" y="985" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L1</text>
+<rect x="1105" y="963" width="74" height="29" rx="8" fill="#7C8894"/>
+<text x="1116" y="983" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK</text>
+<text x="1275" y="985" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Memanggil LLM langsung, tanpa LangChain</text>
+<text x="1052" y="1033" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L2</text>
+<rect x="1105" y="1011" width="137" height="29" rx="8" fill="#C96A12"/>
+<text x="1116" y="1031" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">YA, LENGKAP</text>
+<text x="1275" y="1033" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Memakai LangChain</text>
+<text x="1052" y="1081" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L3</text>
+<rect x="1105" y="1059" width="74" height="29" rx="8" fill="#7C8894"/>
+<text x="1116" y="1079" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK</text>
+<text x="1275" y="1081" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">RAG-nya buatan sendiri dan LlamaIndex</text>
+<text x="1052" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L4</text>
+<rect x="1105" y="1107" width="74" height="29" rx="8" fill="#7C8894"/>
+<text x="1116" y="1127" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">TIDAK</text>
+<text x="1275" y="1129" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Agent buatan sendiri</text>
+<text x="1052" y="1177" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">L5</text>
+<rect x="1105" y="1155" width="112" height="29" rx="8" fill="#C96A12"/>
+<text x="1116" y="1175" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">SEBAGIAN</text>
+<text x="1275" y="1177" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Memakai LangGraph, tapi LLM-nya langsung</text>
+<rect x="60" y="1250" width="1880" height="142" rx="14" fill="#FDE7E7" stroke="#C03535" stroke-width="3"/>
+<rect x="80" y="1268" width="126" height="28" rx="8" fill="#C03535"/>
+<text x="91" y="1287" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">WAJIB INGAT</text>
+<text x="225" y="1289" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Isi prompt dan jawaban keluar dari laptopmu.</text>
+<text x="80" y="1330" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#1B2430" text-anchor="start" xml:space="preserve">Pakai data sintetis saja. Jangan pernah menyalakannya untuk export Kadence atau data responden tanpa izin tertulis. Kalau hanya butuh susunan langkahnya, isinya bisa disembunyikan</text>
+<text x="80" y="1359" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#1B2430" text-anchor="start" xml:space="preserve">dengan LANGSMITH_HIDE_INPUTS=true dan LANGSMITH_HIDE_OUTPUTS=true.</text>
+<text x="60" y="1446" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Pilihan lain</text>
+<rect x="60" y="1468" width="604" height="178" rx="14" fill="#FEEBD6" stroke="#C96A12" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1482" width="98" height="28" rx="8" fill="#C96A12"/>
+<text x="87" y="1501" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">BELAJAR</text>
+<text x="76" y="1540" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">LangSmith</text>
+<text x="76" y="1574" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Paling mudah untuk LangChain dan LangGraph. Cocok untuk</text>
+<text x="76" y="1600" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">belajar dan mencari bug.</text>
+<rect x="698" y="1468" width="604" height="178" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="714" y="1482" width="106" height="28" rx="8" fill="#5F7487"/>
+<text x="725" y="1501" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">PRODUKSI</text>
+<text x="714" y="1540" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">OpenTelemetry</text>
+<text x="714" y="1574" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Dipakai di l7_jejak.py. Hanya mencatat kolom di daftar putih,</text>
+<text x="714" y="1600" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">seperti langkah, model, dan token. Jawaban responden tidak</text>
+<text x="714" y="1626" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">pernah ikut.</text>
+<rect x="1336" y="1468" width="604" height="178" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1352" y="1482" width="157" height="28" rx="8" fill="#5F7487"/>
+<text x="1363" y="1501" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">SERVER SENDIRI</text>
+<text x="1352" y="1540" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Langfuse</text>
+<text x="1352" y="1574" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Mirip LangSmith, tapi bisa dipasang di server sendiri, jadi</text>
+<text x="1352" y="1600" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">rekamannya tidak keluar.</text>
+<rect x="60" y="1678" width="1880" height="98" rx="14" fill="#FFFFFF" stroke="#5F7487" stroke-width="3"/>
+<rect x="80" y="1694" width="112" height="28" rx="8" fill="#5F7487"/>
+<text x="91" y="1713" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">DI PRODUK</text>
+<text x="210" y="1715" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Kalau Kadence bertanya &quot;kenapa wawancara ini ditandai?&quot;, jawabannya ada di bukti flag dan jejak audit Fieldwork QC, bukan di LangSmith. LangSmith untuk kamu sebagai pembuat,</text>
+<text x="210" y="1743" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">bukan untuk pelanggan.</text>
+</svg>

@@ -1,0 +1,17 @@
+# Venv terpisah dari backend: fastapi, google-genai, dan pydantic di sini lebih baru dari aplikasi.
+# Mau memakai Claude (LLM_PROVIDER=anthropic)? Tambahkan: pip install anthropic
+langchain==1.7.1
+langgraph==1.3.6
+langchain-google-genai==4.6.1
+llama-index-core==0.14.26
+google-genai==3.12.0
+pgvector==0.5.1
+psycopg[binary]==3.3.11
+numpy==2.6.0
+fastapi==0.170.1
+uvicorn
+httpx==0.29.0
+pydantic-settings==2.16.4
+opentelemetry-sdk==1.46.2
+pytest==9.2.0
+langgraph-checkpoint-postgres==3.3.1

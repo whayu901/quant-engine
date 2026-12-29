@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1556" width="2000" height="1556">
+<rect x="0" y="0" width="2000" height="1556" rx="0" fill="#FAFBFC"/>
+<text x="60" y="76" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">5. Agent: LLM memesan, kode yang memasak</text>
+<text x="60" y="118" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#51606F" text-anchor="start" xml:space="preserve">LLM cuma memilih langkah berikutnya. Yang menjalankan tetap kode biasa, dan yang memutuskan tetap manusia. (Lab L4 dan L5)</text>
+<text x="60" y="170" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">Siapa yang bekerja:</text>
+<rect x="275" y="150" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="286" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="410" y="150" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="421" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<rect x="477" y="150" width="58" height="28" rx="8" fill="#14805C"/>
+<text x="488" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">RAG</text>
+<rect x="547" y="150" width="117" height="28" rx="8" fill="#C96A12"/>
+<text x="558" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LANGSMITH</text>
+<rect x="676" y="150" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="687" y="169" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<rect x="809" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3"/>
+<text x="867" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis penuh = sudah ada di produk</text>
+<rect x="1190.0625" y="152" width="46" height="24" rx="6" fill="#FFFFFF" stroke="#51606F" stroke-width="3" stroke-dasharray="11 8"/>
+<text x="1248.0625" y="171" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#51606F" text-anchor="start" xml:space="preserve">garis putus = baru di lab</text>
+<rect x="60" y="418" width="92" height="34" rx="8" fill="#1B2430"/>
+<text x="71" y="443" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MULAI</text>
+<polygon points="217,435 202,425 202,445" fill="#8A97A5"/>
+<polyline points="162,435 204,435" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="220" y="330" width="400" height="210" rx="14" fill="#EEE6FC" stroke="#7443C6" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="236" y="344" width="55" height="28" rx="8" fill="#7443C6"/>
+<text x="247" y="363" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">LLM</text>
+<text x="236" y="402" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">pilih</text>
+<text x="236" y="436" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">LLM membaca catatan, lalu memilih satu</text>
+<text x="236" y="462" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">cek, atau bilang &quot;selesai&quot;.</text>
+<rect x="740" y="330" width="340" height="210" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="756" y="344" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="767" y="363" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="887" y="344" width="78" height="28" rx="8" fill="#FFFFFF" stroke="#5F7487" stroke-width="2"/>
+<text x="898" y="363" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5F7487" text-anchor="start" xml:space="preserve">cabang</text>
+<text x="756" y="402" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">arah</text>
+<text x="756" y="436" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Lanjut mengecek, atau sudah</text>
+<text x="756" y="462" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">waktunya memanggil manusia?</text>
+<rect x="1330" y="330" width="610" height="210" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1346" y="344" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="1357" y="363" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<text x="1346" y="402" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">jalankan</text>
+<text x="1346" y="436" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Jalankan cek yang dipilih dengan detektor asli, lalu tulis hasilnya</text>
+<text x="1346" y="462" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">ke catatan. Tidak ada LLM di sini, jadi hasilnya pasti.</text>
+<polygon points="737,435 722,425 722,445" fill="#8A97A5"/>
+<polyline points="623,435 724,435" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<polygon points="1327,435 1312,425 1312,445" fill="#8A97A5"/>
+<polyline points="1083,435 1314,435" fill="none" stroke="#8A97A5" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<text x="1205" y="420" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#51606F" text-anchor="middle" xml:space="preserve">belum cukup</text>
+<polygon points="420,327 410,312 430,312" fill="#7443C6"/>
+<polyline points="1635,327 1635,262 420,262 420,314" fill="none" stroke="#7443C6" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="790" y="240" width="480" height="42" rx="0" fill="#FAFBFC"/>
+<text x="1030" y="269" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#7443C6" text-anchor="middle" xml:space="preserve">catatan bertambah, tanya LLM lagi</text>
+<polygon points="910,667 900,652 920,652" fill="#2563C4"/>
+<polyline points="910,543 910,654" fill="none" stroke="#2563C4" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<text x="930" y="600" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">selesai, mengulang,</text>
+<text x="930" y="628" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#51606F" text-anchor="start" xml:space="preserve">atau sudah 5 langkah</text>
+<rect x="740" y="670" width="440" height="220" rx="14" fill="#E1EDFD" stroke="#2563C4" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="756" y="684" width="97" height="28" rx="8" fill="#2563C4"/>
+<text x="767" y="703" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">MANUSIA</text>
+<rect x="861" y="684" width="91" height="28" rx="8" fill="#FFFFFF" stroke="#2563C4" stroke-width="2"/>
+<text x="872" y="703" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#2563C4" text-anchor="start" xml:space="preserve">hanya L5</text>
+<text x="756" y="742" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">manusia</text>
+<text x="756" y="776" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Agent berhenti di sini (interrupt) dan</text>
+<text x="756" y="802" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">menunggu. QC lead menjawab dengan</text>
+<text x="756" y="828" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">keputusan, alasan, dan namanya.</text>
+<rect x="60" y="670" width="560" height="220" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="684" width="123" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="703" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">KODE BIASA</text>
+<rect x="207" y="684" width="91" height="28" rx="8" fill="#FFFFFF" stroke="#5F7487" stroke-width="2"/>
+<text x="218" y="703" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#5F7487" text-anchor="start" xml:space="preserve">hanya L5</text>
+<text x="76" y="742" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Tombol simpan (checkpointer)</text>
+<text x="76" y="776" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Keadaan disimpan saat jeda, jadi bisa dilanjutkan besok. Di</text>
+<text x="76" y="802" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">lab masih di memori, hilang kalau program mati. Tugas L5:</text>
+<text x="76" y="828" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">ganti ke Postgres.</text>
+<polygon points="623,780 638,790 638,770" fill="#2563C4"/>
+<polyline points="737,780 636,780" fill="none" stroke="#2563C4" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<polygon points="960,942 950,927 970,927" fill="#2563C4"/>
+<polyline points="960,893 960,929" fill="none" stroke="#2563C4" stroke-width="4" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<rect x="908" y="945" width="116" height="34" rx="8" fill="#1B2430"/>
+<text x="919" y="970" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">SELESAI</text>
+<rect x="1250" y="580" width="690" height="400" rx="14" fill="#FFFFFF" stroke="#D5DCE3" stroke-width="2"/>
+<text x="1272" y="618" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">5 alat yang boleh dipilih, dan hasilnya untuk R1042</text>
+<rect x="1272" y="645" width="116" height="30" rx="8" fill="#5F7487"/>
+<text x="1283" y="666" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">cek_durasi</text>
+<text x="1440" y="667" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">speeder: 102 detik, batasnya 240</text>
+<rect x="1272" y="688" width="646" height="2" rx="0" fill="#E6EBF0"/>
+<rect x="1272" y="707" width="94" height="30" rx="8" fill="#5F7487"/>
+<text x="1283" y="728" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">cek_gps</text>
+<text x="1440" y="729" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">gps_identical: sama di 8 wawancara</text>
+<rect x="1272" y="750" width="646" height="2" rx="0" fill="#E6EBF0"/>
+<rect x="1272" y="769" width="133" height="30" rx="8" fill="#5F7487"/>
+<text x="1283" y="790" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">cek_jawaban</text>
+<text x="1440" y="791" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">straightlining dan duplicate_openend</text>
+<rect x="1272" y="812" width="646" height="2" rx="0" fill="#E6EBF0"/>
+<rect x="1272" y="831" width="117" height="30" rx="8" fill="#5F7487"/>
+<text x="1283" y="852" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">cek_jadwal</text>
+<text x="1440" y="853" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">cadence_impossible: jeda 30 detik, minimal 60</text>
+<rect x="1272" y="874" width="646" height="2" rx="0" fill="#E6EBF0"/>
+<rect x="1272" y="893" width="110" height="30" rx="8" fill="#5F7487"/>
+<text x="1283" y="914" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">cek_audio</text>
+<text x="1440" y="915" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">audio_presence: tidak ada rekaman</text>
+<rect x="1272" y="936" width="646" height="2" rx="0" fill="#E6EBF0"/>
+<text x="60" y="1050" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Empat pagar supaya agent tidak liar</text>
+<rect x="60" y="1072" width="446" height="172" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1086" width="92" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">PAGAR 1</text>
+<text x="76" y="1144" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Maksimal 5 langkah</text>
+<text x="76" y="1178" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tidak bisa berputar selamanya dan</text>
+<text x="76" y="1204" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">menghabiskan biaya.</text>
+<rect x="538" y="1072" width="446" height="172" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="554" y="1086" width="92" height="28" rx="8" fill="#5F7487"/>
+<text x="565" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">PAGAR 2</text>
+<text x="554" y="1144" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Tidak boleh mengulang</text>
+<text x="554" y="1178" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Memilih cek yang sama dua kali berarti macet,</text>
+<text x="554" y="1204" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">jadi berhenti.</text>
+<rect x="1016" y="1072" width="446" height="172" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1032" y="1086" width="92" height="28" rx="8" fill="#5F7487"/>
+<text x="1043" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">PAGAR 3</text>
+<text x="1032" y="1144" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Semua dicatat</text>
+<text x="1032" y="1178" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Tiap langkah punya alasan dan hasil yang</text>
+<text x="1032" y="1204" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">bisa dibaca ulang.</text>
+<rect x="1494" y="1072" width="446" height="172" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1510" y="1086" width="92" height="28" rx="8" fill="#5F7487"/>
+<text x="1521" y="1105" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">PAGAR 4</text>
+<text x="1510" y="1144" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Tidak memutuskan</text>
+<text x="1510" y="1178" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Agent hanya menyiapkan ringkasan. Tolak</text>
+<text x="1510" y="1204" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">atau terima urusan manusia.</text>
+<rect x="60" y="1280" width="910" height="150" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="76" y="1294" width="219" height="28" rx="8" fill="#5F7487"/>
+<text x="87" y="1313" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">L4 · TANPA FRAMEWORK</text>
+<text x="76" y="1352" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Perulangan for buatan sendiri</text>
+<text x="76" y="1386" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Pendek dan mudah dibaca. Cukup kalau alurnya tidak perlu jeda.</text>
+<rect x="1030" y="1280" width="910" height="150" rx="14" fill="#EDF1F5" stroke="#5F7487" stroke-width="3" stroke-dasharray="11 8"/>
+<rect x="1046" y="1294" width="158" height="28" rx="8" fill="#5F7487"/>
+<text x="1057" y="1313" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">L5 · LANGGRAPH</text>
+<text x="1046" y="1352" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#1B2430" text-anchor="start" xml:space="preserve">Papan permainan yang bisa disimpan</text>
+<text x="1046" y="1386" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#2C3947" text-anchor="start" xml:space="preserve">Alur yang sama, ditambah jeda untuk manusia, tombol simpan, dan rekaman LangSmith.</text>
+<rect x="60" y="1456" width="1880" height="60" rx="14" fill="#FFFFFF" stroke="#C03535" stroke-width="3"/>
+<rect x="80" y="1472" width="99" height="28" rx="8" fill="#C03535"/>
+<text x="91" y="1491" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="start" xml:space="preserve">JEBAKAN</text>
+<text x="196" y="1493" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#1B2430" text-anchor="start" xml:space="preserve">Saat dilanjutkan, node manusia diulang dari atas. Kalau kamu mengirim email sebelum interrupt(), emailnya terkirim dua kali. Taruh efek seperti itu setelah jeda.</text>
+</svg>
