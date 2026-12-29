@@ -4,6 +4,8 @@
 
 import { apiClient } from '@/lib/api-client';
 import type {
+  BatchSetup,
+  QcRules,
   FieldworkBatch,
   FieldworkPage,
   Interview,
@@ -77,6 +79,14 @@ class FieldworkService {
 
   runBatch(batchId: string) {
     return apiClient.post<FieldworkBatch>(`${BASE}/batches/${batchId}/run`);
+  }
+
+  getSetup(batchId: string) {
+    return apiClient.get<BatchSetup>(`${BASE}/batches/${batchId}/setup`);
+  }
+
+  updateRules(batchId: string, body: { rules: QcRules; reason?: string }) {
+    return apiClient.put<FieldworkBatch>(`${BASE}/batches/${batchId}/rules`, body);
   }
 
   listInterviews(batchId: string, params: { status?: QcStatus; skip?: number; limit?: number } = {}) {

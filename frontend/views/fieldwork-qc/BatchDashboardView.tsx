@@ -9,10 +9,11 @@ import {
   Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer,
   Tooltip as ReTooltip, XAxis, YAxis,
 } from 'recharts';
-import { ArrowBack, Block, CheckCircle, RateReview, ReportProblem } from '@mui/icons-material';
+import { ArrowBack, Block, CheckCircle, RateReview, ReportProblem, Tune } from '@mui/icons-material';
 import { AppShell, PageLoader } from '@/components/layouts/AppShell';
 import { StatCard } from '@/components/moleculs/StatCard';
 import { AuditCard } from '@/components/moleculs/fieldwork/AuditCard';
+import { QcSetupDialog } from '@/components/moleculs/fieldwork/QcSetupDialog';
 import InterviewTable from '@/components/moleculs/fieldwork/InterviewTable';
 import InterviewMap from '@/components/moleculs/fieldwork/LazyInterviewMap';
 import { useBatchDashboard, type StatusFilter } from './logic/useBatchDashboard';
@@ -37,8 +38,33 @@ export function BatchDashboardView() {
 
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" sx={{ fontWeight: 700 }}>{vm.batchName}</Typography>
-        <Button startIcon={<ArrowBack />} onClick={vm.goToBatches}>All batches</Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button startIcon={<ArrowBack />} onClick={vm.goToBatches}>All batches</Button>
+          <Button variant="outlined" startIcon={<Tune />} onClick={vm.qcSetup.start}
+                  disabled={!vm.qcSetup.canOpen || vm.isRunning}>QC setup</Button>
+        </Box>
       </Box>
+
+      {vm.isRunning && (
+        <Alert severity="info" sx={{ mb: 2 }}>QC is running. The numbers below update when it finishes.</Alert>
+      )}
+      {vm.runError && <Alert severity="error" sx={{ mb: 2 }}>QC did not finish: {vm.runError}</Alert>}
+      {vm.checksNotRun.length > 0 && (
+        <Alert severity="warning" sx={{ mb: 2 }}
+               action={vm.checksNotRun.some((c) => c.needsSetup) ? (
+                 <Button color="inherit" size="small" sx={{ whiteSpace: 'nowrap' }} onClick={vm.qcSetup.start}
+                         disabled={!vm.qcSetup.canOpen || vm.isRunning}>Set up</Button>
+               ) : undefined}>
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {vm.checksNotRun.length === 1 ? '1 check does' : `${vm.checksNotRun.length} checks do`} not run on this
+            batch. Approved interviews were not tested for:
+          </Typography>
+          {vm.checksNotRun.map((c) => (
+            <Typography key={c.label} variant="body2">{c.label}: {c.reason}</Typography>
+          ))}
+        </Alert>
+      )}
+      <QcSetupDialog vm={vm.qcSetup} />
 
       {/* Independent axes — NOT a partition (reject = fraud ∪ ineligible may overlap). */}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: 'repeat(4,1fr)' }, gap: 2, mb: 1 }}>
@@ -123,7 +149,9 @@ export function BatchDashboardView() {
       <Card sx={{ mb: 3 }}><CardContent>
         <Typography variant="h6" gutterBottom>Geographic distribution</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-          Pins coloured by QC status; blue rectangle = sampling area. Pins outside the box are out-of-area.
+          Pins coloured by QC status. {vm.bbox
+            ? 'Blue rectangle = sampling area. Pins outside the box are out-of-area.'
+            : 'No sampling area set for this batch.'}
         </Typography>
         {vm.mapPoints.length > 0
           ? <InterviewMap points={vm.mapPoints} bbox={vm.bbox} height={360} />

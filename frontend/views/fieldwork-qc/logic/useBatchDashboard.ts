@@ -1,14 +1,18 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useAuditEvents, useAuditReport, useBatch, useInterviewers, useInterviews, useReport } from '@/store/queries/fieldwork';
+import { useQueryClient } from '@tanstack/react-query';
+import {
+  fieldworkKeys, useAuditEvents, useAuditReport, useBatch, useBatchSetup, useInterviewers, useInterviews, useReport,
+} from '@/store/queries/fieldwork';
 import { fieldworkService } from '@/store/requests/fieldwork';
 import { saveBlob } from '@/helpers/clips/format';
 import { checkLabel } from '@/helpers/fieldwork/flagText';
 import { STATUS_HEX } from '@/helpers/fieldwork/qcStatus';
-import { DEFAULT_GPS_BBOX, type GpsBbox, type QcStatus } from '@/types/fieldwork';
+import type { QcStatus } from '@/types/fieldwork';
 import type { MapPoint } from '@/components/moleculs/fieldwork/InterviewMap';
+import { useQcSetup } from './useQcSetup';
 
 export type StatusFilter = QcStatus | 'all';
 
@@ -20,14 +24,27 @@ export function useBatchDashboard() {
   const [downloading, setDownloading] = useState<'docx' | 'xlsx' | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
+  const queryClient = useQueryClient();
   const batch = useBatch(batchId);
+  const setup = useBatchSetup(batchId);
+  const qcSetup = useQcSetup(batchId);
   const report = useReport(batchId);
   const interviewers = useInterviewers(batchId);
   const audit = useAuditReport(batchId);
   const auditEvents = useAuditEvents(batchId, 6);
   const interviews = useInterviews(batchId, statusFilter === 'all' ? undefined : statusFilter);
 
-  const bbox: GpsBbox = (batch.data?.rules?.['gps_bbox'] as GpsBbox) ?? DEFAULT_GPS_BBOX;
+  const isRunning = batch.data?.status === 'running';
+  const wasRunning = useRef(false);
+  // The numbers on screen belong to the previous run until this one ends.
+  useEffect(() => {
+    if (wasRunning.current && !isRunning) queryClient.invalidateQueries({ queryKey: fieldworkKeys.all });
+    wasRunning.current = isRunning;
+  }, [isRunning, queryClient]);
+
+  const checksNotRun = useMemo(() => (setup.data?.checks ?? [])
+    .filter((c) => !c.ran && c.total > 0)   // an empty batch has nothing to check yet
+    .map((c) => ({ label: checkLabel(c.check), reason: c.reason ?? '', needsSetup: c.needs_setup })), [setup.data]);
 
   const mapPoints: MapPoint[] = useMemo(() => (interviews.data?.items ?? [])
     .filter((iv) => iv.gps_lat != null && iv.gps_lng != null)
@@ -48,12 +65,16 @@ export function useBatchDashboard() {
   return {
     batchId,
     batchName: batch.data?.name ?? batchId,
-    isLoading: batch.isLoading || report.isLoading,
+    isLoading: batch.isLoading || report.isLoading || setup.isLoading,   // the map frames the area on first draw
     failed: !!batch.error || !!report.error || (!report.isLoading && !report.data),
     report: report.data,
     byCheck,
     ranked,
-    bbox,
+    bbox: setup.data?.rules.gps_bbox ?? null,
+    isRunning,
+    runError: batch.data?.status === 'failed' ? (batch.data.result_summary?.error ?? 'The last QC run failed.') : null,
+    checksNotRun,
+    qcSetup,
     mapPoints,
     interviews: interviews.data?.items ?? [],
     interviewsLoading: interviews.isLoading,

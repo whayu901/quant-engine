@@ -11,7 +11,7 @@ from .... import models as core_models, schemas as core_schemas
 from ....core.exceptions import (
     BusinessRuleViolationException, ResourceNotFoundException, ValidationException,
 )
-from .. import engine
+from .. import engine, qc_setup
 from ..schemas import (
     FlagReopenIn, FieldworkBatchOut, InterviewDetailOut, InterviewExcludeIn,
     InterviewReinstateIn, NoteIn, QCFlagOut, QCReviewEventOut, RulesUpdateIn,
@@ -148,8 +148,10 @@ class QCAuditService:
         batch = self._batch(batch_id)
         if not isinstance(body.rules, dict):
             raise ValidationException("rules must be an object")
-        old = engine.resolve_rules(batch.rules)
-        new = engine.resolve_rules(body.rules)
+        interviews = self.repo.all_interviews(batch_id)
+        qc_setup.validate_rules(body.rules, {k for iv in interviews for k in (iv.answers or {})})
+        old = engine.resolve_rules(batch.rules, interviews)
+        new = engine.resolve_rules(body.rules, interviews)
         changed = {k: {"from": old.get(k), "to": new.get(k)}
                    for k in sorted(set(old) | set(new)) if old.get(k) != new.get(k)}
         batch.rules = body.rules

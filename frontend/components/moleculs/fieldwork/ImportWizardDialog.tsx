@@ -57,14 +57,14 @@ export function ImportWizardDialog({ vm }: { vm: Wizard }) {
             Imported {summary.imported ?? 0} interviews
             {summary.skipped ? `, skipped ${summary.skipped}` : ''}
             {summary.problems_total ? `, ${summary.problems_total} field problem(s) noted` : ''}.
-            The QC detectors are running now.
+            The QC detectors are running now. Open the batch to see which checks still need setting up.
           </Alert>
         )}
       </DialogContent>
       <DialogActions>
         <Button onClick={vm.close}>{step === 3 ? 'Close' : 'Cancel'}</Button>
         {step === 0 && vm.preview && vm.isDemoCsv && (
-          <Button variant="contained" onClick={vm.quickImport} disabled={vm.isImporting}>Import &amp; run QC</Button>
+          <Button variant="contained" onClick={vm.doImport} disabled={!vm.canImport}>Import &amp; run QC</Button>
         )}
         {step === 0 && vm.preview && (
           <Button variant={vm.isDemoCsv ? 'outlined' : 'contained'} onClick={() => vm.setStep(1)}>

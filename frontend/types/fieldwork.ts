@@ -22,6 +22,7 @@ export interface BatchResultSummary {
   by_check: Record<string, number>;
   by_status: Record<string, number>;
   flags_total: number;
+  error?: string;
 }
 
 export interface FieldworkBatch {
@@ -33,7 +34,7 @@ export interface FieldworkBatch {
   name: string;
   source: string;
   status: BatchStatus;
-  rules?: Record<string, unknown> | null;
+  rules?: QcRules | null;
   result_summary?: BatchResultSummary | null;
   created_at: string;
   completed_at?: string | null;
@@ -134,15 +135,51 @@ export interface FlagResolvePayload {
   note?: string;
 }
 
-// Default sampling bbox — mirrors backend DEFAULT_RULES.gps_bbox
-// (Jabodetabek). Used to draw the sampling rectangle when a batch has no
-// explicit rules.gps_bbox of its own.
-export const DEFAULT_GPS_BBOX: GpsBbox = {
-  lat_min: -6.40,
-  lat_max: -6.05,
-  lng_min: 106.65,
-  lng_max: 106.95,
-};
+// --- QC setup (backend: fieldwork_qc/qc_setup.py) ---
+
+/** Per-batch rules. null/absent = not set, so the matching check does not run. */
+export interface QcRules {
+  speeder_below?: number | null;
+  too_long_above?: number | null;
+  cadence_min_gap_sec?: number | null;
+  straightlining_block?: string[] | null;
+  duplicate_block?: string[] | null;
+  /** `q1_age_in` is the original demo form; new rules use question + allowed. */
+  eligibility?: { question?: string; allowed?: Array<string | number>; q1_age_in?: string[] } | null;
+  gps_bbox?: GpsBbox | null;
+  [other: string]: unknown;
+}
+
+export interface CheckStatus {
+  check: string;
+  ran: boolean;
+  evaluated: number;
+  total: number;
+  needs_setup: boolean;
+  reason?: string | null;
+}
+
+export interface SetupQuestion {
+  key: string;
+  answered: number;
+  distinct: number;
+  samples: string[];
+  choices: string[];
+  scale_max?: number | null;
+}
+
+export interface BatchSetup {
+  batch_id: string;
+  interviews: number;
+  questions: SetupQuestion[];
+  suggested_rating_block: string[];
+  suggested_duplicate_block: string[];
+  median_duration_sec?: number | null;
+  gps_range?: GpsBbox | null;
+  rules: QcRules;
+  checks: CheckStatus[];
+  reviewed_flags: number;
+}
 
 // --- CAPI import wizard (backend: app/modules/fieldwork_qc/capi, router_import.py) ---
 

@@ -80,44 +80,59 @@ def evidence_summary(check: str, d: Optional[dict]) -> str:
             return (f"Interview {str(d.get('reason', '')).replace('_', ' ')} with {d.get('with')} "
                     f"(gap {d.get('gap_sec')}s, minimum {d.get('min_gap_sec')}s)")
         if check == "eligibility":
-            return f"Age band {d.get('q1_age')} not in allowed {d.get('allowed')}"
+            # Flags written before QC setup existed carry q1_age instead of question/value.
+            question, value = d.get("question") or "q1_age", d.get("value", d.get("q1_age"))
+            return f"{question} = {value}, not in allowed {d.get('allowed')}"
     except Exception:  # noqa — evidence is best-effort text
         pass
     items = [f"{k}={v}" for k, v in d.items() if k != "reviewer_note"]
     return "; ".join(items)[:300]
 
 
-def _method_checks(rules: dict) -> list[AuditMethodCheck]:
-    bb = rules.get("gps_bbox") or {}
-    elig = (rules.get("eligibility") or {}).get("q1_age_in")
+def _run_notes(checks: list[dict], flags) -> dict[str, tuple[bool, str]]:
+    """check -> (ran, what it covered or why it did not run)."""
+    notes = {c["check"]: (c["ran"], f"{c['evaluated']} of {c['total']} interviews" if c["ran"]
+                          else f"Not run: {c['reason']}") for c in checks}
+    heard = any(f.check == engine.AUDIO_MISMATCH for f in flags)
+    notes[engine.AUDIO_MISMATCH] = (heard, "On request, per interview" if heard else
+                                    "Not part of the batch run (on request, per interview)")
+    return notes
+
+
+def _method_checks(rules: dict, notes: dict[str, tuple[bool, str]]) -> list[AuditMethodCheck]:
+    bb = rules.get("gps_bbox")
+    quota = engine.eligibility_rule(rules)
+    rating = rules.get("straightlining_block")
+    compared = rules.get("duplicate_block")
     rows = [
         ("speeder", "Interview duration is shorter than a plausible minimum.",
-         f"duration < {rules.get('speeder_below')} s"),
+         f"duration < {rules['speeder_below']} s" if rules.get("speeder_below") else "not set"),
         ("too_long", "Interview duration is longer than a plausible maximum.",
-         f"duration > {rules.get('too_long_above')} s"),
+         f"duration > {rules['too_long_above']} s" if rules.get("too_long_above") else "not set"),
         ("straightlining", "The same answer is given to every question in the rating block.",
-         f"block: {', '.join(rules.get('straightlining_block') or [])}"),
+         f"block: {', '.join(rating)}" if rating else "not set"),
         ("gps_out_of_area", "Interview location falls outside the sampling area.",
-         f"lat {bb.get('lat_min')}..{bb.get('lat_max')}, lng {bb.get('lng_min')}..{bb.get('lng_max')}"),
+         f"lat {bb['lat_min']}..{bb['lat_max']}, lng {bb['lng_min']}..{bb['lng_max']}" if bb else "not set"),
         ("gps_identical", "Two or more interviews by the same interviewer share identical coordinates.",
          "identical coordinates (6 d.p.) within one interviewer, 2+ interviews"),
         ("duplicate_openend", "Two or more interviews by the same interviewer have an identical full answer set.",
-         f"identical answers across {len(rules.get('duplicate_block') or [])} questions, 2+ interviews"),
+         f"identical answers across {len(compared)} questions, 2+ interviews" if compared else "not set"),
         ("cadence_impossible", "Back-to-back interviews by one interviewer overlap or are too close together.",
          f"gap < {rules.get('cadence_min_gap_sec')} s or overlap"),
         ("eligibility", "Respondent does not meet the screening criteria (a screen-out, not fraud).",
-         f"q1_age in {elig}" if elig else "per batch eligibility rules"),
+         f"{quota[0]} in {quota[1]}" if quota else "not set"),
         ("audio_presence", "No audio recording is attached to the interview.", "audio reference missing"),
         ("audio_mismatch", "Audio contradicts the recorded answers or is too short / single speaker.",
          f"speakers >= {rules.get('audio_min_speakers')}, speech span >= "
          f"{rules.get('audio_min_speech_ratio')} x duration"),
     ]
     return [AuditMethodCheck(check=c, label=label(c), severity=engine.SEVERITY.get(c, "warn"),
-                             description=desc, threshold=thr) for c, desc, thr in rows]
+                             description=desc, threshold=thr, ran=notes[c][0], run_note=notes[c][1])
+            for c, desc, thr in rows]
 
 
 METHOD_STATEMENTS = [
-    "Every imported interview is checked automatically (100% of the batch, not a sample).",
+    "Every imported interview goes through the automated checks (100% of the batch, not a sample). The table of checks shows how many interviews each check could judge, and which checks did not run and why.",
     "All checks are deterministic rules: the same data and the same thresholds always produce the same flags. No AI model decides whether an interview is valid.",
     "A flag is a signal, not a verdict. A human reviewer confirms or dismisses each flag; dismissing a critical flag requires a written reason.",
     "Every review action is recorded in an append-only log with the reviewer, time, reason and the interview status before and after. Events cannot be edited or deleted.",
@@ -146,7 +161,8 @@ def build_audit(repo, batch, user=None) -> AuditBundle:
     iv_by_id = {iv.id: iv for iv in interviews}
     flags = repo.flags_for_batch(batch.id)
     events = repo.all_events(batch.id)
-    rules = engine.resolve_rules(batch.rules)
+    rules = engine.resolve_rules(batch.rules, interviews)
+    checks = engine.check_status(interviews, rules)
     names = repo.user_names({f.reviewer_id for f in flags if f.reviewer_id}
                             | {e.actor_id for e in events if e.actor_id})
     now = datetime.utcnow()
@@ -209,6 +225,9 @@ def build_audit(repo, batch, user=None) -> AuditBundle:
     else:
         statement = (f"All {len(flags)} flags raised have been reviewed by a human reviewer."
                      if flags else "No flags were raised; all interviews passed the automated checks.")
+    not_run = [label(c["check"]) for c in checks if not c["ran"]] if received else []
+    if not_run:
+        statement += f" Checks that did not run on this batch: {', '.join(not_run)}."
     coverage = AuditCoverage(
         interviews_received=received, interviews_checked=checked, pct_checked=_pct(checked, received),
         flags_total=len(flags), flags_open=open_n, flags_confirmed=st["confirmed"],
@@ -219,7 +238,7 @@ def build_audit(repo, batch, user=None) -> AuditBundle:
         flagged_interviews_fully_reviewed=fully,
         pct_flagged_interviews_reviewed=_pct(fully, len(flagged_ivs)),
         legacy_reviews_time_unknown=legacy_unknown,
-        validation_complete=complete, validation_statement=statement,
+        checks_not_run=not_run, validation_complete=complete, validation_statement=statement,
     )
 
     # --- exclusions (latest exclude/reinstate event per interview) ---------
@@ -281,7 +300,7 @@ def build_audit(repo, batch, user=None) -> AuditBundle:
         f"interviews suggests removal; any confirmed fraud suggests a full back-check; anomaly score "
         f">= {HIGH_ANOMALY} or open fabrication flags suggest a sample back-check; >= {MONITOR_ANOMALY} "
         f"suggests monitoring.")
-    method = AuditMethod(checks=_method_checks(rules), statements=statements, rules=rules)
+    method = AuditMethod(checks=_method_checks(rules, _run_notes(checks, flags)), statements=statements, rules=rules)
 
     # --- event log + register ---------------------------------------------
     legacy = legacy_review_events([f for f in flags if f.id not in flags_with_events], iv_by_id, names)

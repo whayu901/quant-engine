@@ -136,8 +136,8 @@ def render_docx(bundle: AuditBundle) -> bytes:
         doc.add_paragraph(s, style="List Bullet")
     doc.add_paragraph()
     doc.add_paragraph(f"Checks and thresholds (rules version {c.rules_version})").runs[0].bold = True
-    _table(doc, ["Check", "Severity", "What it tests", "Threshold"],
-           [[m.label, m.severity, m.description, m.threshold] for m in rep.method.checks], size=8)
+    _table(doc, ["Check", "Severity", "What it tests", "Threshold", "Run on"],
+           [[m.label, m.severity, m.description, m.threshold, m.run_note] for m in rep.method.checks], size=8)
 
     # --- appendix (landscape) -----------------------------------------------------------------
     sec = doc.add_section(WD_SECTION.NEW_PAGE)

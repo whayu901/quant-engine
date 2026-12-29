@@ -4,10 +4,14 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fieldworkService } from '@/store/requests/fieldwork';
-import type { FlagResolvePayload, ImportMapping, QcStatus } from '@/types/fieldwork';
+import type { FieldworkBatch, FlagResolvePayload, ImportMapping, QcRules, QcStatus } from '@/types/fieldwork';
+
+const POLL_MS = 2000;   // while an import or QC run is in progress
+const isBusy = (b?: FieldworkBatch) => b?.status === 'running' || b?.status === 'importing';
 
 export const fieldworkKeys = {
   all: ['fieldwork'] as const,
+  setup: (id: string) => [...fieldworkKeys.all, 'setup', id] as const,
   batches: () => [...fieldworkKeys.all, 'batches'] as const,
   batch: (id: string) => [...fieldworkKeys.all, 'batch', id] as const,
   report: (id: string) => [...fieldworkKeys.all, 'report', id] as const,
@@ -24,6 +28,7 @@ export function useBatches() {
   return useQuery({
     queryKey: fieldworkKeys.batches(),
     queryFn: () => fieldworkService.listBatches({ limit: 100 }),
+    refetchInterval: (q) => (q.state.data?.items.some(isBusy) ? POLL_MS : false),
   });
 }
 
@@ -32,6 +37,28 @@ export function useBatch(batchId: string) {
     queryKey: fieldworkKeys.batch(batchId),
     queryFn: () => fieldworkService.getBatch(batchId),
     enabled: !!batchId,
+    refetchInterval: (q) => (isBusy(q.state.data) ? POLL_MS : false),
+  });
+}
+
+/** The batch's questionnaire, the rules in effect, and which checks can run. */
+export function useBatchSetup(batchId: string) {
+  return useQuery({
+    queryKey: fieldworkKeys.setup(batchId),
+    queryFn: () => fieldworkService.getSetup(batchId),
+    enabled: !!batchId,
+  });
+}
+
+/** Save the rules, then run QC with them: saved rules never sit next to old flags. */
+export function useSaveRulesAndRun(batchId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: { rules: QcRules; reason?: string }) => {
+      await fieldworkService.updateRules(batchId, body);
+      return fieldworkService.runBatch(batchId);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: fieldworkKeys.all }),
   });
 }
 

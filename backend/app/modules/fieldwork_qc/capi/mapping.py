@@ -204,6 +204,9 @@ def apply_mapping(mapping: dict, raw_rows: list[dict], headers: Optional[list[st
         if lat is not None and (not -90 <= lat <= 90 or not -180 <= lng <= 180):
             problem("gps", f"GPS out of range ({lat}, {lng})")
             lat = lng = None
+        if lat == 0 and lng == 0:
+            problem("gps", "GPS is 0,0 (the device had no fix)")
+            lat = lng = None
 
         audio = T.blank(raw.get(f["audio_ref"]["column"])) if f["audio_ref"] else None
 

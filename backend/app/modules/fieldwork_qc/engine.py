@@ -12,8 +12,10 @@ The `check` strings are a stable contract (compared directly in tests):
     speeder, too_long, straightlining, gps_out_of_area, gps_identical,
     duplicate_openend, audio_presence, cadence_impossible, eligibility
 
-Thresholds come from `batch.rules`, falling back to DEFAULT_RULES (which mirror
-the reference dataset). Severities feed scoring: a single `critical` flag (or a
+Thresholds come from `batch.rules`, falling back to DEFAULT_RULES. The rules that
+describe one study (STUDY_RULES) only fall back for the reference dataset; on any
+other questionnaire they stay unset and `check_status` says which checks did not
+run. Severities feed scoring: a single `critical` flag (or a
 failed eligibility) rejects an interview; only `warn` flags downgrade it to
 `flag`; no flags means `pass`.
 """
@@ -100,9 +102,29 @@ DEFAULT_RULES = {
 }
 
 
-def resolve_rules(batch_rules) -> dict:
-    """Shallow-merge a batch's rules over the defaults (nested dicts merged)."""
+# Rules that describe ONE study: its questionnaire length, question names, quota
+# and sampling area. The defaults above are the reference dataset's, so they only
+# apply to data that really is that questionnaire. Any other batch starts with
+# these unset, and the matching checks report "not run" (see `check_status`) until
+# someone fills them in, instead of judging a real study by the demo's rules.
+STUDY_RULES = ("speeder_below", "too_long_above", "gps_bbox",
+               "straightlining_block", "duplicate_block", "eligibility")
+
+
+def uses_reference_questionnaire(interviews) -> bool:
+    wanted = set(DEFAULT_RULES["duplicate_block"])
+    return any(wanted <= set(getattr(iv, "answers", None) or {}) for iv in interviews)
+
+
+def resolve_rules(batch_rules, interviews=None) -> dict:
+    """Shallow-merge a batch's rules over the defaults (nested dicts merged).
+
+    Pass the batch's `interviews` so the reference study's rules are not applied
+    to a different questionnaire. A rule explicitly set to None is switched off.
+    """
     rules = dict(DEFAULT_RULES)
+    if interviews and not uses_reference_questionnaire(interviews):
+        rules.update({k: None for k in STUDY_RULES})
     for k, v in (batch_rules or {}).items():
         if isinstance(v, dict) and isinstance(rules.get(k), dict):
             merged = dict(rules[k]); merged.update(v); rules[k] = merged
@@ -112,12 +134,34 @@ def resolve_rules(batch_rules) -> dict:
 
 
 def _ans(iv, key):
-    a = getattr(iv, "answers", None) or {}
-    return a.get(key)
+    """An answer, or None when it is missing. A blank cell (a question skipped by
+    routing) is missing, not an answer: two blanks are not "the same answer"."""
+    value = (getattr(iv, "answers", None) or {}).get(key)
+    return None if value is None or not str(value).strip() else value
 
 
-def _coord_key(iv):
-    if iv.gps_lat is None or iv.gps_lng is None:
+def answer_text(value) -> str:
+    """Comparable form of an answer: Excel yields 3 or 3.0 where a CSV yields "3"."""
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value).strip()
+
+
+def eligibility_rule(rules):
+    """(question, allowed values), or None when no quota is set. Also reads the
+    original `{"q1_age_in": [...]}` form."""
+    spec = rules.get("eligibility") or {}
+    if spec.get("question") and spec.get("allowed"):
+        return spec["question"], spec["allowed"]
+    if spec.get("q1_age_in"):
+        return "q1_age", spec["q1_age_in"]
+    return None
+
+
+def coord_key(iv):
+    """Rounded (lat, lng), or None without a usable fix. Devices write 0,0 when
+    they have no fix, so 0,0 is missing GPS, not a shared location."""
+    if iv.gps_lat is None or iv.gps_lng is None or (iv.gps_lat == 0 and iv.gps_lng == 0):
         return None
     return (round(iv.gps_lat, 6), round(iv.gps_lng, 6))
 
@@ -126,7 +170,9 @@ def _coord_key(iv):
 
 def detect_speeder(interviews, rules):
     out = []
-    lo = rules["speeder_below"]
+    lo = rules.get("speeder_below")
+    if not lo:
+        return out
     for iv in interviews:
         if iv.duration_sec is not None and iv.duration_sec < lo:
             out.append((iv, {"check": SPEEDER, "severity": SEVERITY[SPEEDER],
@@ -136,7 +182,9 @@ def detect_speeder(interviews, rules):
 
 def detect_too_long(interviews, rules):
     out = []
-    hi = rules["too_long_above"]
+    hi = rules.get("too_long_above")
+    if not hi:
+        return out
     for iv in interviews:
         if iv.duration_sec is not None and iv.duration_sec > hi:
             out.append((iv, {"check": TOO_LONG, "severity": SEVERITY[TOO_LONG],
@@ -146,10 +194,12 @@ def detect_too_long(interviews, rules):
 
 def detect_straightlining(interviews, rules):
     out = []
-    block = rules["straightlining_block"]
+    block = rules.get("straightlining_block")
+    if not block:
+        return out
     for iv in interviews:
         vals = [_ans(iv, k) for k in block]
-        if all(v is not None for v in vals) and len(set(vals)) == 1:
+        if all(v is not None for v in vals) and len({answer_text(v) for v in vals}) == 1:
             out.append((iv, {"check": STRAIGHTLINING, "severity": SEVERITY[STRAIGHTLINING],
                              "detail": {"block": block, "value": vals[0]}}))
     return out
@@ -157,9 +207,11 @@ def detect_straightlining(interviews, rules):
 
 def detect_gps_out_of_area(interviews, rules):
     out = []
-    bb = rules["gps_bbox"]
+    bb = rules.get("gps_bbox")
+    if not bb:
+        return out
     for iv in interviews:
-        if iv.gps_lat is None or iv.gps_lng is None:
+        if coord_key(iv) is None:
             continue
         if not (bb["lat_min"] <= iv.gps_lat <= bb["lat_max"]
                 and bb["lng_min"] <= iv.gps_lng <= bb["lng_max"]):
@@ -168,10 +220,19 @@ def detect_gps_out_of_area(interviews, rules):
     return out
 
 
+def _has_audio(iv) -> bool:
+    return bool((getattr(iv, "audio_ref", None) or "").strip())
+
+
 def detect_audio_presence(interviews, rules):
+    """Interviews without a recording, in a batch that has recordings. When NO
+    interview has one, the export simply carries no audio column: that is a
+    check that could not run, not a flag on every interview."""
     out = []
+    if not any(_has_audio(iv) for iv in interviews):
+        return out
     for iv in interviews:
-        if not (getattr(iv, "audio_ref", None) or "").strip():
+        if not _has_audio(iv):
             out.append((iv, {"check": AUDIO_PRESENCE, "severity": SEVERITY[AUDIO_PRESENCE],
                              "detail": {"reason": "missing audio recording"}}))
     return out
@@ -179,21 +240,28 @@ def detect_audio_presence(interviews, rules):
 
 def detect_eligibility(interviews, rules):
     out = []
-    allowed = rules["eligibility"]["q1_age_in"]
+    rule = eligibility_rule(rules)
+    if not rule:
+        return out
+    question, allowed = rule
+    accepted = {answer_text(a) for a in allowed}
     for iv in interviews:
-        age = _ans(iv, "q1_age")
-        if age is not None and age not in allowed:
+        value = _ans(iv, question)
+        if value is not None and answer_text(value) not in accepted:
             out.append((iv, {"check": ELIGIBILITY, "severity": SEVERITY[ELIGIBILITY],
-                             "detail": {"q1_age": age, "allowed": allowed}}))
+                             "detail": {"question": question, "value": value, "allowed": allowed}}))
     return out
 
 
 # --- cross-row detectors (grouped per interviewer) --------------------------
 
 def _by_interviewer(interviews):
+    """Interviews grouped per interviewer. Rows without an interviewer are left
+    out: lumping them together would compare strangers as if they were one person."""
     groups = defaultdict(list)
     for iv in interviews:
-        groups[iv.interviewer_id].append(iv)
+        if iv.interviewer_id:
+            groups[iv.interviewer_id].append(iv)
     return groups
 
 
@@ -203,7 +271,7 @@ def detect_gps_identical(interviews, rules):
     for interviewer, group in _by_interviewer(interviews).items():
         coords = defaultdict(list)
         for iv in group:
-            ck = _coord_key(iv)
+            ck = coord_key(iv)
             if ck is not None:
                 coords[ck].append(iv)
         for ck, members in coords.items():
@@ -217,15 +285,17 @@ def detect_gps_identical(interviews, rules):
 
 
 def detect_duplicate_openend(interviews, rules):
-    """Full answer vector (q3..q9) repeated by >=2 interviews of one interviewer."""
+    """Full answer vector (the duplicate block) repeated by >=2 interviews of one interviewer."""
     out = []
-    block = rules["duplicate_block"]
+    block = rules.get("duplicate_block")
+    if not block:
+        return out
     for interviewer, group in _by_interviewer(interviews).items():
         vectors = defaultdict(list)
         for iv in group:
-            vals = tuple(_ans(iv, k) for k in block)
+            vals = [_ans(iv, k) for k in block]
             if all(v is not None for v in vals):
-                vectors[vals].append(iv)
+                vectors[tuple(answer_text(v) for v in vals)].append(iv)
         for vec, members in vectors.items():
             if len(members) >= 2:
                 ids = [m.external_id for m in members]
@@ -245,7 +315,7 @@ def detect_cadence(interviews, rules):
     below `cadence_min_gap_sec`. BOTH interviews of the transition are flagged.
     """
     out = []
-    min_gap = rules["cadence_min_gap_sec"]
+    min_gap = rules.get("cadence_min_gap_sec") or 0
     for interviewer, group in _by_interviewer(interviews).items():
         timed = [iv for iv in group if iv.started_at and iv.ended_at]
         timed.sort(key=lambda iv: iv.started_at)
@@ -369,6 +439,59 @@ def run_all_detectors(interviews, rules):
     return result
 
 
+def check_status(interviews, rules) -> list[dict]:
+    """For every batch check: did it run, on how many interviews, and if not, why.
+
+    A check that could not run must never read as "no problems found", so the
+    dashboard and the audit report both show this next to the flags.
+    `needs_setup` = a rule is missing (fixable in QC setup), as opposed to the
+    data not containing what the check needs.
+    """
+    def count(usable) -> int:
+        return sum(1 for iv in interviews if usable(iv))
+
+    def answered(block):
+        return lambda iv: all(_ans(iv, k) is not None for k in block)
+
+    rating = rules.get("straightlining_block") or []
+    duplicate = rules.get("duplicate_block") or []
+    quota = eligibility_rule(rules)
+    timed = count(lambda iv: iv.duration_sec is not None)
+
+    # (check, rule is set, interviews it can judge, reason if unset, reason if no usable data)
+    rows = [
+        (SPEEDER, rules.get("speeder_below"), timed,
+         "no minimum duration set", "no interview duration in the data"),
+        (TOO_LONG, rules.get("too_long_above"), timed,
+         "no maximum duration set", "no interview duration in the data"),
+        (STRAIGHTLINING, rating, count(answered(rating)),
+         "no rating questions chosen", "no interview answered all the chosen rating questions"),
+        (GPS_OUT_OF_AREA, rules.get("gps_bbox"), count(coord_key),
+         "no sampling area set", "no GPS in the data"),
+        (AUDIO_PRESENCE, True, len(interviews) if any(_has_audio(iv) for iv in interviews) else 0,
+         "", "no interview in this batch has a recording linked"),
+        (ELIGIBILITY, quota, count(answered([quota[0]])) if quota else 0,
+         "no screening question set", "the screening question has no answers in the data"),
+        (GPS_IDENTICAL, True, count(lambda iv: iv.interviewer_id and coord_key(iv)),
+         "", "no interview has both an interviewer and GPS"),
+        (DUPLICATE_OPENEND, duplicate,
+         count(lambda iv: iv.interviewer_id and answered(duplicate)(iv)),
+         "no questions chosen to compare", "no interview answered all the chosen questions"),
+        (CADENCE_IMPOSSIBLE, True,
+         count(lambda iv: iv.interviewer_id and iv.started_at and iv.ended_at),
+         "", "no interview has an interviewer, a start and an end time"),
+    ]
+    out = []
+    for check, is_set, evaluated, unset_reason, no_data_reason in rows:
+        ran = bool(is_set) and evaluated > 0
+        out.append({
+            "check": check, "ran": ran, "evaluated": evaluated if ran else 0,
+            "total": len(interviews), "needs_setup": not is_set,
+            "reason": None if ran else (no_data_reason if is_set else unset_reason),
+        })
+    return out
+
+
 def score(flags) -> tuple[str, float]:
     """Map an interview's flags to (qc_status, qc_score in 0..1).
 
@@ -390,13 +513,10 @@ def compute_interviewer_scores(interviews, checks_by_iv_id) -> list[dict]:
     `checks_by_iv_id` maps interview.id -> set of active check names. Returns a
     list of dicts (one per interviewer) with n_interviews, avg_duration_sec,
     flag_rate and anomaly_score. See the weights above for the formula.
+    Interviews without an interviewer belong to nobody and are not scored.
     """
-    groups = defaultdict(list)
-    for iv in interviews:
-        groups[iv.interviewer_id].append(iv)
-
     out = []
-    for interviewer, group in groups.items():
+    for interviewer, group in _by_interviewer(interviews).items():
         n = len(group)
         durations = [iv.duration_sec for iv in group if iv.duration_sec is not None]
         avg_duration = round(sum(durations) / len(durations), 1) if durations else None

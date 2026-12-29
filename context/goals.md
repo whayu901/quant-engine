@@ -17,6 +17,9 @@ architecture as we go. Plan: [[roadmap-indonesia]].
 into Kadence's workflow (CAPI adapters + ISO 20252 audit report), positioned as a QC layer on top of
 their CAPI, not a replacement. Phase 3 qual waits. Decision: [[2026-11-30-direction-B-indonesia-coloop-complete]].
 
+**Update 2026-12-29:** the 7 December demo went well; now a **pilot of Fieldwork QC on real Kadence data**.
+Phase 3 and 4 wait for its result. Decision: [[2026-12-29-pilot-first-fieldwork-qc]].
+
 ## Direction A (2026-06-30) — superseded by B
 The CoLoop-parity qual platform is **already built** (Phase 0-7: auth, ingestion, analysis grid,
 RAG/chat, quant, collaboration/enterprise, media, visualization). We treat that as a **table-stakes

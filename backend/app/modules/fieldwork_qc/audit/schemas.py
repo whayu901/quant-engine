@@ -46,6 +46,7 @@ class AuditCoverage(BaseModel):
     flagged_interviews_fully_reviewed: int
     pct_flagged_interviews_reviewed: float
     legacy_reviews_time_unknown: int
+    checks_not_run: list[str] = []     # labels; "no flags" says nothing about these
     validation_complete: bool
     validation_statement: str
 
@@ -93,6 +94,8 @@ class AuditMethodCheck(BaseModel):
     severity: str
     description: str
     threshold: str
+    ran: bool
+    run_note: str                 # "48 of 52 interviews", or "Not run: <reason>"
 
 
 class AuditMethod(BaseModel):

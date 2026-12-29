@@ -40,7 +40,7 @@ def run_fieldwork_qc(batch_id: str, actor_id: str = None):
             iv.qc_score = None
         db.flush()
 
-        rules = fieldwork_qc.resolve_rules(batch.rules)
+        rules = fieldwork_qc.resolve_rules(batch.rules, interviews)
         flags_by_iv = {}
         checks_by_iv = {iv.id: set() for iv in interviews}
         by_check = {}
@@ -75,6 +75,7 @@ def run_fieldwork_qc(batch_id: str, actor_id: str = None):
             "by_check": by_check,
             "by_status": by_status,
             "flags_total": sum(by_check.values()),
+            "checks": fieldwork_qc.check_status(interviews, rules),
         }
         batch.status = "completed"
         from .modules.fieldwork_qc.audit.recorder import record_run_event

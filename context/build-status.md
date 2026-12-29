@@ -6,6 +6,27 @@ tags: [anchor, status]
 
 _Updated 2026-06-30 — the Fieldwork QC wedge is now end-to-end (backend + UI), tech debt cleared, all merged to main._
 
+## Pilot readiness: QC on any questionnaire — 2026-12-29 (branch, tests + build pass, tried in the browser)
+
+Reading the code against what a real export looks like showed it would have judged a real study by the
+demo's rules. Changed:
+- **False fraud flags:** blank cells no longer count as identical answers; rows without an interviewer are
+  no longer compared as one person (one such row also made the whole run fail); GPS 0,0 is "no fix".
+- **Demo rules stay with the demo questionnaire.** Any other batch starts with length, rating questions,
+  compared questions, quota and sampling area unset.
+- **Checks that did not run are reported** on the dashboard and in the audit report (statement + "Run on").
+- **QC setup screen** per batch (dashboard → QC setup): suggests question blocks, saves the rules, re-runs.
+- `GET /batches/{id}/setup`; `PUT /batches/{id}/rules` now validates. No migration.
+- Verified 2026-12-29: backend suite 631 passed, 1 skipped (needs seed data), including 22 new tests in
+  `tests/test_qc_setup.py`; `next build` passes with type checking.
+- Tried in the browser on a throwaway SQLite database, with import and QC running in the background like the
+  Celery worker. Demo CSV: 52 interviews / 70 flags, no warnings. A synthetic Surabaya study with unknown
+  question names: 0 flags before setup, then exactly the 9 planted issues after setup.
+- Fixed from that trial: an allowed answer typed without Enter was dropped (valid respondents got rejected);
+  the setup error was hidden when the form was scrolled; the batch list stayed on "Running"; the one-click
+  demo CSV import showed "Import failed" and never ran QC when tasks run in a worker (Docker).
+- **Not tried yet:** the real Docker stack (Postgres + Celery) and a real SurveyToGo export.
+
 ## Phase Q — Fieldwork QC into Kadence's workflow — 2026-12-01 (branch, 2 parallel agents, integrated + verified)
 
 - **CAPI import adapters** (`fieldwork_qc/capi/`): SurveyToGo profile, saved mapping profiles (k-oins-ready), import wizard, Dooblo client (unverified). Verified on a scratch batch: synthetic SurveyToGo export → 52 imported, 1 skipped, 1 row problem → QC → 70 flags (same as the reference CSV).

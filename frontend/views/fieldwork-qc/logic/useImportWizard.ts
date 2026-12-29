@@ -2,8 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import {
-  useDeleteImportProfile, useImportBatch, useImportProfiles, useImportWithMapping,
-  usePreviewImport, useRunBatch,
+  useDeleteImportProfile, useImportProfiles, useImportWithMapping, usePreviewImport, useRunBatch,
 } from '@/store/queries/fieldwork';
 import type {
   ImportFieldKey, ImportFieldSpec, ImportMapping, ImportPreview, ImportResult,
@@ -37,7 +36,6 @@ function errMessage(e: unknown): string {
 export function useImportWizard() {
   const previewM = usePreviewImport();
   const importM = useImportWithMapping();
-  const legacyImportM = useImportBatch();
   const runBatch = useRunBatch();
   const deleteProfileM = useDeleteImportProfile();
 
@@ -123,16 +121,7 @@ export function useImportWizard() {
     }, { onSuccess: afterImport, onError: (e) => setError(errMessage(e)) });
   };
 
-  /** One click for a confidently-detected demo CSV: the original import endpoint, then run QC. */
-  const quickImport = () => {
-    if (!file || !batchId) return;
-    setError(null);
-    legacyImportM.mutate({ batchId, file }, {
-      onSuccess: (r) => afterImport(r as ImportResult),
-      onError: (e) => setError(errMessage(e)),
-    });
-  };
-
+  // One click for a confidently-detected demo CSV (skips the mapping and preview steps).
   const isDemoCsv = preview?.detected.name === 'qual_engine_csv' && preview.detected.level === 'high'
     && !profile && /\.csv$/i.test(file?.name ?? '');
 
@@ -144,10 +133,10 @@ export function useImportWizard() {
     open, batchId, file, step, setStep, preview, profile, saveAs, setSaveAs, result, error,
     profiles: profilesQuery.data ?? [],
     isPreviewing: previewM.isPending,
-    isImporting: importM.isPending || legacyImportM.isPending,
+    isImporting: importM.isPending,
     canImport, isDemoCsv,
     MAPPING_FIELDS,
-    start, close, chooseFile, chooseProfile, editField, sampleFor, doImport, quickImport,
+    start, close, chooseFile, chooseProfile, editField, sampleFor, doImport,
     deleteSavedProfile,
   };
 }

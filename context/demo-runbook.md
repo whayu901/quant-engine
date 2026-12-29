@@ -4,6 +4,8 @@ date: 2026-11-30
 ---
 # Demo Runbook · Kadence — Monday 2026-12-07
 
+> **Done, went well.** Next step: the pilot, [[2026-12-29-pilot-first-fieldwork-qc]].
+
 Audience: **Kadence president director**. Goal of the meeting: get Kadence to agree to a
 **design-partner pilot** for Fieldwork QC on one real project. Not a feature tour.
 Pitch line: *"amplify your people, own a layer no vendor covers"* — see [[goals]], [[strategy-vs-coloop]].

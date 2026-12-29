@@ -21,11 +21,12 @@ from ...core.exceptions import (
 from ...models import _uid
 from ...models_phase1 import ImportJob
 from ...storage import storage
-from . import engine
+from . import engine, qc_setup
 from .audit import recorder, views as audit_views
 from .models import FieldworkBatch
 from .repository import FieldworkRepository
 from .schemas import (
+    BatchSetupOut,
     FieldworkBatchIn,
     FieldworkBatchOut,
     FieldworkImportOut,
@@ -106,6 +107,17 @@ class FieldworkQCService:
 
     def get_batch(self, batch_id: str) -> FieldworkBatchOut:
         return FieldworkBatchOut.model_validate(self._batch(batch_id))
+
+    def get_setup(self, batch_id: str) -> BatchSetupOut:
+        """The batch's questionnaire, the rules in effect, and which checks can run."""
+        batch = self._batch(batch_id)
+        interviews = self.repo.all_interviews(batch_id)
+        rules = engine.resolve_rules(batch.rules, interviews)
+        return BatchSetupOut(
+            batch_id=batch.id, rules=rules, checks=engine.check_status(interviews, rules),
+            reviewed_flags=sum(1 for f in self.repo.flags_for_batch(batch_id) if f.status != "open"),
+            **qc_setup.describe(interviews),
+        )
 
     def run_batch(self, batch_id: str) -> FieldworkBatchOut:
         """Run the QC detectors over a batch (async, idempotent)."""

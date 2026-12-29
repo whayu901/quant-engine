@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { useBatch, useInterview, useResolveFlag } from '@/store/queries/fieldwork';
+import { useBatch, useBatchSetup, useInterview, useResolveFlag } from '@/store/queries/fieldwork';
+import { errorText } from '@/helpers/fieldwork/errorText';
 import { naturalCompare } from '@/helpers/fieldwork/flagText';
-import { DEFAULT_GPS_BBOX, type GpsBbox, type QCFlag } from '@/types/fieldwork';
+import type { QCFlag } from '@/types/fieldwork';
 import type { MapPoint } from '@/components/moleculs/fieldwork/InterviewMap';
 
 function pinColorFor(flags: QCFlag[]): string {
@@ -12,14 +13,6 @@ function pinColorFor(flags: QCFlag[]): string {
   if (checks.has('gps_out_of_area')) return '#EF4444'; // red
   if (checks.has('gps_identical')) return '#F59E0B';   // amber
   return '#0066FF';
-}
-
-/** Backend errors arrive as {detail: string | {message}}. */
-function errorText(err: unknown): string {
-  const d = (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
-  if (typeof d === 'string') return d;
-  if (d && typeof d === 'object' && 'message' in d) return String((d as { message: unknown }).message);
-  return (err as Error).message || 'Something went wrong.';
 }
 
 /** All state + handlers for one interview's QC detail and reviewer actions. */
@@ -30,6 +23,7 @@ export function useInterviewDetail() {
   const interviewId = String(params.interviewId);
 
   const batch = useBatch(batchId);
+  const setup = useBatchSetup(batchId);
   const { data: iv, isLoading, error } = useInterview(interviewId);
   const resolveFlag = useResolveFlag(interviewId);
   // Dismissing a critical flag needs a written reason -> small dialog.
@@ -53,10 +47,10 @@ export function useInterviewDetail() {
 
   return {
     iv,
-    isLoading,
+    isLoading: isLoading || setup.isLoading,   // the map frames the sampling area on first draw
     error,
     batchName: batch.data?.name ?? batchId,
-    bbox: (batch.data?.rules?.['gps_bbox'] as GpsBbox) ?? DEFAULT_GPS_BBOX,
+    bbox: setup.data?.rules.gps_bbox ?? null,
     hasGps,
     answers,
     flags,

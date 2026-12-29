@@ -163,10 +163,16 @@ Follow-ups noticed: the seeded demo interview's recording file doesn't exist (pl
 | **1 · Core qual loop (P0)** | Project → upload / import Meet+Zoom recording → Bahasa transcript with speaker roles → transcript viewer → analysis grid → content analysis → evidence panel → chat | A full interview project can be run end-to-end in the UI, in Bahasa |
 | **2 · Deliverables (P1)** | Clips & reels UI, PPT/Word export, concept testing UI, translation ID↔EN, PII masking (UU PDP) | A Kadence-style deliverable comes out of the tool |
 | **Q · Fieldwork QC into Kadence's workflow** (✅ built 2026-12-01 — needs a real SurveyToGo export + Kadence QA review) | CAPI import adapters with column mapping (SurveyToGo export now, k-oins when its format is known, Dooblo API when credentials arrive); complete review audit trail; **ISO 20252 fieldwork-validation audit report** (coverage, flags, decisions with who/when/why, interviewer outcomes). See [[2026-12-01-next-phase-fieldwork-qc-integration-iso20252]]. | A real SurveyToGo export can be QC'd end to end and produces an audit report Kadence QA would file |
-| **3 · Scale (P2)** — 📅 week of 8 Dec 2026 (after the demo) | Live bot (Recall.ai), Skills/templates, cross-project memory, workspaces + viewers, Google Drive import | |
-| **4 · Enterprise (P3)** — 📅 week of 8 Dec 2026 (after the demo) | API/MCP, hosting in Jakarta region, UU PDP documentation, audit | |
+| **3 · Scale (P2)** — ⏸ after the pilot | Live bot (Recall.ai), Skills/templates, cross-project memory, workspaces + viewers, Google Drive import | |
+| **4 · Enterprise (P3)** — ⏸ after the pilot | API/MCP, hosting in Jakarta region, UU PDP documentation, audit | |
 
-## Schedule (set 2026-12-01)
+## Schedule (updated 2026-12-29)
+
+- **Now: pilot of Phase Q on one real SurveyToGo export.** What we need and when it counts as done:
+  [[2026-12-29-pilot-first-fieldwork-qc]].
+- **Phase 3 and Phase 4: on hold** until the pilot has a result. Not started.
+
+### Earlier schedule (set 2026-12-01, superseded)
 
 - **Until Mon 7 Dec — demo prep only:** turn on real transcription (Deepgram), clean test data out
   of the demo project, update [[demo-runbook]] (open with Fieldwork QC + SurveyToGo import + ISO

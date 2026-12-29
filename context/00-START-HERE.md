@@ -20,9 +20,10 @@ page. Claude Code reads it every session; humans can edit it in Obsidian.
 ## Reference
 - [[glossary]] — Kadence / market-research terms
 - [[agent-catalog]] — research agents mapped to the value chain
-- [[demo-runbook]] — Kadence demo 2026-12-07: setup, 10-min flow, Q&A
+- [[demo-runbook]] — Kadence demo 2026-12-07 (done, went well): setup, 10-min flow, Q&A
 
 ## Decisions (newest first)
+- [[2026-12-29-pilot-first-fieldwork-qc]]
 - [[2026-12-01-next-phase-fieldwork-qc-integration-iso20252]]
 - [[2026-12-01-llm-provider-switch-gemini-first]]
 - [[2026-11-30-direction-B-indonesia-coloop-complete]]

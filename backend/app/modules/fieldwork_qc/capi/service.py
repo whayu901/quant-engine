@@ -147,7 +147,7 @@ class CapiImportService:
         if not (f["gps_lat"] and f["gps_lng"]) and not f["gps_combined"]:
             warnings.append("No GPS columns mapped; location checks will not run.")
         if not f["audio_ref"]:
-            warnings.append("No audio column mapped; audio-presence checks will flag every interview.")
+            warnings.append("No audio column mapped; the audio-presence check will not run.")
         if detection["best"]["level"] == "low" and used_key != "custom" and not profile:
             warnings.append("Format not recognised; review the mapping before importing.")
 

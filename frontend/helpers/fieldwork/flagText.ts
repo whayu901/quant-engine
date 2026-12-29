@@ -54,8 +54,12 @@ export function describeFlag(check: string, detail: Detail, selfRef?: string | n
       return d.reason === 'overlap'
         ? `Overlaps in time with ${String(d.with)} by the same interviewer. One person cannot run both.`
         : `Only ${num(d.gap_sec)}s between this interview and ${String(d.with)} (minimum ${num(d.min_gap_sec)}s). Not enough time to reach the next respondent.`;
-    case 'eligibility':
-      return `Age band "${String(d.q1_age)}" is outside the quota (${Array.isArray(d.allowed) ? (d.allowed as string[]).join(', ') : 'allowed bands'}). Screen-out, not fraud.`;
+    case 'eligibility': {
+      const allowed = Array.isArray(d.allowed) ? (d.allowed as unknown[]).join(', ') : 'allowed answers';
+      // Flags written before QC setup existed carry q1_age instead of question/value.
+      const answer = d.question ? `${String(d.question)} = "${String(d.value)}"` : `Age band "${String(d.q1_age)}"`;
+      return `${answer} is outside the quota (${allowed}). Screen-out, not fraud.`;
+    }
     case 'audio_mismatch':
       return 'The audio recording does not match the answers recorded in the questionnaire.';
     default:

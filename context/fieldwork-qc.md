@@ -11,8 +11,10 @@ Replaces the old `FIELDWORK_QC_SPEC.md` and `fieldwork_qc_dataset_README.md`.
 1. Create a **batch** (one fielding dataset, tied to a project).
 2. **Import** interviews: upload CSV/XLSX, or pull from an `Integration` (`mock` today;
    SurveyToGo/Dooblo is a stub until we get API credentials).
-3. **Run** the detectors (Celery task `run_fieldwork_qc`, idempotent — re-running replaces old flags).
-4. Review: dashboard → interviewer leaderboard → interview detail → **Confirm / Dismiss** each flag.
+3. **QC setup** (dashboard → QC setup) for any questionnaire other than the demo's: interview length, rating
+   questions, questions to compare, screening quota, sampling area. Unset = that check does not run.
+4. **Run** the detectors (Celery task `run_fieldwork_qc`, idempotent — re-running replaces old flags).
+5. Review: dashboard → interviewer leaderboard → interview detail → **Confirm / Dismiss** each flag.
    The interview is re-scored from its non-dismissed flags. Nothing is auto-rejected without a flag
    a human can see and overturn.
 
@@ -37,13 +39,19 @@ Deterministic and explainable — every flag stores its evidence in `detail`; no
 - **Score**: start at 1.0, −0.2 per warn, −0.5 per critical → `pass | flag | review | reject`.
 - **Interviewer anomaly** = 0.5 × fabrication ratio + 0.2 × speeder ratio + 0.3 × flag rate.
 - **Rules** are per batch (`FieldworkBatch.rules`), merged over `DEFAULT_RULES` — thresholds,
-  `gps_bbox`, the straightlining/duplicate blocks, `eligibility` quota bands, audio thresholds.
+  `gps_bbox`, the straightlining/duplicate blocks, `eligibility` (`{question, allowed}`), audio thresholds.
+  The `STUDY_RULES` defaults (length, blocks, quota, area) describe the demo study, so they only apply when
+  the batch has the demo's questions. `None` switches a check off.
+- **Checks that did not run** (`engine.check_status`) are shown on the dashboard and in the audit report with
+  the reason: a missing rule, or data that does not contain what the check needs.
+- **Missing data is never evidence:** blank answers, rows without an interviewer and GPS 0,0 are skipped.
 
 ## Code map (MVVM, see [[architecture]])
 ```
 backend/app/modules/fieldwork_qc/
   models.py      FieldworkBatch, Interview, QCFlag, InterviewerScore
   engine.py      detectors, scoring, report (pure functions)
+  qc_setup.py    questionnaire profile, suggested blocks, rule validation (pure)
   importer.py    CSV/XLSX -> Interview rows (idempotent on external_id)
   sources.py     integration providers (mock, surveytogo stub)
   repository.py  tenant-scoped queries        (Model)
@@ -83,8 +91,8 @@ GPS, `HH:MM:SS` durations, `;` delimiter, xlsx), `generic` + **saved org profile
 its format is known). Endpoints: `POST /imports/preview`, `POST /batches/{id}/import-with-mapping`,
 `GET/POST/DELETE /import-profiles`. Dooblo API client in `capi/dooblo.py` (contract assumed —
 unverified until Kadence grants access).
-**Confirm with Kadence:** real SurveyToGo header names; question column names (detectors expect
-`q1_age`, `q3..q9` — other names need `answers.renames` in a saved profile).
+**Confirm with Kadence:** real SurveyToGo header names. Question names can be anything: pick them in QC
+setup (renaming columns in a saved profile is no longer needed).
 Verified: the synthetic SurveyToGo export (`tests/fixtures/capi/`) yields the same 70 flags.
 
 ## Audit trail + ISO 20252 report (Phase Q, 2026-12-01) — `fieldwork_qc/audit/`

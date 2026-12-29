@@ -181,3 +181,36 @@ class InterviewReinstateIn(BaseModel):
 class RulesUpdateIn(BaseModel):
     rules: Dict[str, Any]
     reason: Optional[str] = None
+
+
+class CheckStatusOut(BaseModel):
+    """Whether one check can judge this batch, and why not (see engine.check_status)."""
+    check: str
+    ran: bool
+    evaluated: int                               # interviews the check could judge
+    total: int
+    needs_setup: bool                            # a rule is missing, not the data
+    reason: Optional[str] = None
+
+
+class SetupQuestionOut(BaseModel):
+    key: str
+    answered: int
+    distinct: int
+    samples: list[str]
+    choices: list[str]                           # every value, when there are few enough
+    scale_max: Optional[int] = None              # set when it looks like a rating question
+
+
+class BatchSetupOut(BaseModel):
+    """Everything the QC setup screen needs to configure one batch."""
+    batch_id: str
+    interviews: int
+    questions: list[SetupQuestionOut]
+    suggested_rating_block: list[str]
+    suggested_duplicate_block: list[str]
+    median_duration_sec: Optional[int] = None
+    gps_range: Optional[Dict[str, float]] = None
+    rules: Dict[str, Any]                        # rules in effect; None = not set
+    checks: list[CheckStatusOut]
+    reviewed_flags: int                          # reopened if QC runs again

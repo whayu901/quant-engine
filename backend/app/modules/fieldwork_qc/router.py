@@ -13,7 +13,7 @@ from ...database import get_db
 from ...deps import get_current_user, require_role
 from .repository import FieldworkRepository
 from .schemas import (
-    FieldworkBatchIn, FieldworkBatchOut, FieldworkImportOut, FieldworkReportOut,
+    BatchSetupOut, FieldworkBatchIn, FieldworkBatchOut, FieldworkImportOut, FieldworkReportOut,
     FlagResolveIn, ImportFromIntegrationIn, InterviewDetailOut, InterviewOut,
     InterviewerScoreOut, QCFlagOut,
 )
@@ -55,6 +55,11 @@ def list_batches(project_id: str = Query(None, description="Filter by project"),
 @router.get("/batches/{batch_id}", response_model=FieldworkBatchOut)
 def get_batch(batch_id: str, svc: FieldworkQCService = Depends(reader_service)):
     return svc.get_batch(batch_id)
+
+
+@router.get("/batches/{batch_id}/setup", response_model=BatchSetupOut)
+def get_batch_setup(batch_id: str, svc: FieldworkQCService = Depends(reader_service)):
+    return svc.get_setup(batch_id)
 
 
 @router.post("/batches/{batch_id}/import", response_model=FieldworkImportOut)

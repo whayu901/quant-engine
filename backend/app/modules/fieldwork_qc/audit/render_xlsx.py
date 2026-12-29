@@ -102,9 +102,9 @@ def render_xlsx(bundle: AuditBundle) -> bytes:
             for e in out.excluded], {"Reason": 50})
 
     mws = wb.create_sheet("Method")
-    _sheet(mws, ["Check", "Severity", "What it tests", "Threshold"],
-           [[m.label, m.severity, m.description, m.threshold] for m in rep.method.checks],
-           {"What it tests": 60, "Threshold": 50})
+    _sheet(mws, ["Check", "Severity", "What it tests", "Threshold", "Run on"],
+           [[m.label, m.severity, m.description, m.threshold, m.run_note] for m in rep.method.checks],
+           {"What it tests": 60, "Threshold": 50, "Run on": 45})
     mws.append([])
     for s in rep.method.statements:
         mws.append([s])
