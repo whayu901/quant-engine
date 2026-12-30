@@ -28,11 +28,16 @@ def fakta(iv) -> dict:
             "ada_audio": bool(iv.audio_ref), **iv.answers}
 
 
+def tulisan(v) -> str:
+    """Nilai seperti yang DILIHAT LLM di JSON: False tertulis false. str() akan menulisnya False."""
+    return v if isinstance(v, str) else json.dumps(v)
+
+
 def periksa(hasil: dict, iv) -> dict:
     """Skema menjamin BENTUK. Fungsi ini menjaga ISI: bukti yang tidak ada di data ditolak."""
     f = fakta(iv)
     for b in hasil["bukti"]:
-        if b["kolom"] not in f or str(f[b["kolom"]]) != b["nilai"]:
+        if b["kolom"] not in f or tulisan(f[b["kolom"]]) != b["nilai"]:
             raise ValueError(f"bukti ngarang di {iv.external_id}: {b}")
     return hasil
 

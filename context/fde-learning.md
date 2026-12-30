@@ -170,7 +170,7 @@ cd backend && python3.12 -m venv labs/venv && source labs/venv/bin/activate
 pip install -r labs/requirements.txt
 
 python -m labs.fde.data                      # 52 wawancara, 70 flag, cocok kunci: True
-python -m pytest labs/fde/uji_labs.py -q     # tanpa API key: 11 lulus, 1 dilewati (pgvector)
+python -m pytest labs/fde/uji_labs.py -q     # tanpa API key: 17 lulus, 1 dilewati (pgvector)
 
 set -a; source ../.env; set +a               # baru setelah ini lab boleh memanggil Gemini
 ```
@@ -188,7 +188,7 @@ def periksa(hasil: dict, iv) -> dict:
     """Skema menjamin BENTUK. Fungsi ini menjaga ISI: bukti yang tidak ada di data ditolak."""
     f = fakta(iv)
     for b in hasil["bukti"]:
-        if b["kolom"] not in f or str(f[b["kolom"]]) != b["nilai"]:
+        if b["kolom"] not in f or tulisan(f[b["kolom"]]) != b["nilai"]:
             raise ValueError(f"bukti ngarang di {iv.external_id}: {b}")
     return hasil
 ```

@@ -40,6 +40,19 @@ def test_l1_bukti_ngarang_ditolak():
         l1_llm.nilai(Aktor({**ok, "bukti": [{"kolom": "durasi_detik", "nilai": "900"}]}), R1042)
 
 
+@pytest.mark.parametrize("kolom, nilai, jujur", [
+    ("ada_audio", "false", True), ("ada_audio", "true", False),
+    ("durasi_detik", "102", True), ("durasi_detik", "90", False),
+    ("q9_brand_word", "bagus", True), ("q9_brand_word", "BAGUS", False)])
+def test_l1_bukti_dicocokkan_dengan_tulisan_yang_dilihat_llm(kolom, nilai, jujur):
+    hasil = {"status": "curiga", "alasan": ["uji"], "bukti": [{"kolom": kolom, "nilai": nilai}]}
+    if jujur:
+        assert l1_llm.periksa(hasil, R1042) == hasil
+    else:
+        with pytest.raises(ValueError, match="ngarang"):
+            l1_llm.periksa(hasil, R1042)
+
+
 def test_l3_vektor_dan_pencarian():
     ps = l3_rag.potong(); V = l3_rag.embed_kata([p.teks for p in ps])
     assert np.allclose(np.linalg.norm(V, axis=1), 1, atol=1e-4)
